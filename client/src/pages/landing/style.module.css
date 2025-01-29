@@ -15,7 +15,19 @@ p {
     color: rgb(44, 44, 44);
 }
 
+form {
+    width: 80%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 1.5rem;
+}
+
 .input {
+    width: 100%;
+
     display: flex;
     gap: 1rem;
 
@@ -26,8 +38,6 @@ p {
     border-radius: 15px;
 
     background-color: white;
-
-    width: 30%;
 
     input {
         border: 0;
@@ -46,3 +56,13 @@ p {
     }
 }
 
+.submit {
+    background-color: rgb(126, 108, 230);
+    padding: 0.7rem 1.5rem;
+    border-radius: 1rem;
+
+    color: white;
+    font-weight: 500;
+
+    border: none
+}

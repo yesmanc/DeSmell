@@ -6,7 +6,7 @@ const App = () => {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
-      <Route path="/dashboard" element={<Dashboard />}/>
+      <Route path="/overview" element={<Dashboard />}/>
     </Routes>
   )
 }
