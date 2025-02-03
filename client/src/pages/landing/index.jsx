@@ -22,7 +22,7 @@ const formAction = async (previous, formData, navigate) => {
   try {
     const result = await submitForm(formData)
 
-    navigate('/overview')
+    navigate('/dashboard')
 
     return {
       success: true,
