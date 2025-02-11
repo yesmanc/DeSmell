@@ -1,60 +1,12 @@
 import React, { useActionState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import styles from './style.module.css'
 import clip from '/clip.svg'
 import FileBrowser from '../../components/file-browser'
 
-const submitForm = async (formData) => {
-  const response = await fetch('http://192.168.0.46:8080/clone-repo', {
-    method: 'POST',
-    body: JSON.stringify(formData),
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  })
+const VITE_API_URL = import.meta.env.VITE_API_URL
 
-  if (!response.ok) 
-    throw new Error('Failed to submit form')
-
-  return response.json()
-}
-
-const formAction = async (previous, formData, navigate) => {
-  try {
-    const result = await submitForm(formData)
-
-    return {
-      success: true,
-      message: 'Form submitted successfully!',
-      data: result
-    }
-
-  } catch (error) {
-    return {
-      success: false,
-      message: error.message
-    }
-  }
-}
-
-const inialState = {
-  success: null,
-  message: '',
-  data: null
-}
-
-const Landing = () => {
-  const navigate = useNavigate()
-
-  const wrappedAction = async (previousState, formData) => {
-    const url = formData.get('url')
-    const payload = {url}
-
-    return formAction(previousState, payload, navigate)
-  }
-
-  const [state, action, isPending] = useActionState(wrappedAction, inialState)
-
+export default function Landing() {
+  const [state, action, isPending] = useActionState(submitForm, undefined)
 
   return (
     <div className={styles.content}>
@@ -71,17 +23,30 @@ const Landing = () => {
         </button>
       </form>
 
-      {state.message && !state.success && (
+      {state && !state.success && (
         <div className={`message error`}>
           {state.message}
         </div>
       )}
 
-      {state.message && state.success && (
-        <FileBrowser folders={state.data.dirs} />
+      {state && state.success && (
+        <FileBrowser folders={state.dirs} />
       )}
     </div>
   )
 } 
 
-export default Landing
+const submitForm = async (previous, formData) => {
+  const response = await fetch(`${VITE_API_URL}/clone-repo`, {
+    method: 'POST',
+    body: JSON.stringify({ 'url': formData.get('url') }),
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  })
+
+  if (!response.ok) 
+    throw new Error('Failed to submit form')
+
+  return response.json()  
+}

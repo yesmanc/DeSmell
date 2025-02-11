@@ -16,7 +16,7 @@ def clone():
     
     clone_repository(body['url'])
     dirs = get_directory_structure()
-    return {"message": "ok", "dirs": dirs}, 200
+    return {"message": "ok", "dirs": dirs, "success": True}, 200
 
 @app.route("/select-folder", methods=["POST"])
 def select_folder():

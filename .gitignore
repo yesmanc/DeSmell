@@ -1,2 +1,10 @@
+# JS files
 .vscode/
 node_modules/
+dist/
+
+# Py files
+venv/
+__pycache__/
+cloned_repo/
+pylint_output.json

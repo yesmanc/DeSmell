@@ -1,7 +1,8 @@
 import { useActionState } from "react"
 import { redirect, useNavigate } from 'react-router-dom'
 
-let navigate
+const VITE_API_URL = import.meta.env.VITE_API_URL
+let navigate = undefined
 
 const FileBrowser = ({ folders }) => {
   navigate = useNavigate()
@@ -26,7 +27,8 @@ const FileBrowser = ({ folders }) => {
 }
 
 const submitFolder = async (previous, formData) => {
-  const response = await fetch('http://192.168.0.46:8080/select-folder', {
+
+  const response = await fetch(`${VITE_API_URL}/select-folder`, {
     method: 'POST',
     body: JSON.stringify(formData.get('folder')), 
     headers: {
