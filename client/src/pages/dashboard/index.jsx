@@ -12,7 +12,7 @@ const Dashboard = () => {
 
         <nav>
           <NavLink to="/dashboard/overview" className={({ isActive }) => isActive ? styles.active : ''} >
-            Overview
+            OVERVIEW
           </NavLink>
 
           <NavLink to="/dashboard/modules" className={({ isActive }) => isActive ? styles.active : ''}>

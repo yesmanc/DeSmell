@@ -2,9 +2,10 @@ import React, { useActionState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import styles from './style.module.css'
 import clip from '/clip.svg'
+import FileBrowser from '../../components/file-browser'
 
 const submitForm = async (formData) => {
-  const response = await fetch('http://localhost:8080/clone-repo', {
+  const response = await fetch('http://192.168.0.46:8080/clone-repo', {
     method: 'POST',
     body: JSON.stringify(formData),
     headers: {
@@ -21,8 +22,6 @@ const submitForm = async (formData) => {
 const formAction = async (previous, formData, navigate) => {
   try {
     const result = await submitForm(formData)
-
-    navigate('/dashboard')
 
     return {
       success: true,
@@ -77,8 +76,12 @@ const Landing = () => {
           {state.message}
         </div>
       )}
+
+      {state.message && state.success && (
+        <FileBrowser folders={state.data.dirs} />
+      )}
     </div>
   )
-}
+} 
 
 export default Landing
