@@ -2,10 +2,13 @@ import React, { useActionState } from 'react'
 import styles from './style.module.css'
 import clip from '/clip.svg'
 import FileBrowser from '../../components/file-browser'
+import { useNavigate } from 'react-router-dom'
 
 const VITE_API_URL = import.meta.env.VITE_API_URL
+let navigate = undefined
 
 export default function Landing() {
+  navigate = useNavigate()
   const [state, action, isPending] = useActionState(submitForm, undefined)
 
   return (

@@ -39,6 +39,9 @@ const submitFolder = async (previous, formData) => {
   if (!response.ok)
     throw new Error('Failed to submit form')
 
+  const body = await response.json()
+
+  localStorage.setItem('token', body.token)
   navigate('/dashboard')
   return response.json()
 }

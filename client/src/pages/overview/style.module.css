@@ -16,3 +16,30 @@ section {
         border-radius: 5px;
     }
 }
+
+.leadboard {
+    display: flex;
+    padding: 2rem;
+
+    flex-direction: column;
+    align-items: center;
+
+    gap: 2rem;
+
+    h3 {
+        text-align: center;
+        color: #585858
+    }
+
+    ol {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+
+        list-style-type: none;
+    }
+}
+
+li {
+    text-transform: capitalize;
+}
