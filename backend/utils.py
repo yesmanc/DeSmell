@@ -37,17 +37,5 @@ def get_project_name():
     else:
         raise FileNotFoundError(f"The directory '{CLONE_DIRECTORY}' does not exist.")
 
-
-def run_pylint(folder_name: str):
-    print("entrei")
-    pylint_command = ['pylint', '--output-format=json', '--reports=y', '--enable-all-extensions', '.']    
-    try:
-        with open('pylint_output.json', 'w') as f:
-            subprocess.run(pylint_command, stdout=f, cwd=f"{CLONE_DIRECTORY}/{folder_name}" , stderr=subprocess.PIPE, text=True, check=True)
-
-    except subprocess.CalledProcessError as e:
-        print(f"Error running pylint: {e}")
-        print(f"Pylint stderr: {e.stderr}")
-
 def get_directory_structure():
     return [name for name in os.listdir(CLONE_DIRECTORY) if os.path.isdir(os.path.join(CLONE_DIRECTORY, name)) and not name.startswith('.')]
