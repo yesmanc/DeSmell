@@ -12,11 +12,7 @@ def client():
 def test_clone_repo(client, mocker: MockerFixture):
     """Test cloning a public github/gitlab repository"""
 
-<<<<<<< HEAD
-    mocker.patch("server.ut.clone_repository")
-=======
     mock_clone_repo = mocker.patch("server.ut.clone_repository")
->>>>>>> 9c61bd4 (feat(tests): update mocker)
 
     mock_file_struct = mocker.patch("server.ut.get_directory_structure")
     mock_file_struct.return_value = ['folder1', 'folder2']
@@ -26,10 +22,7 @@ def test_clone_repo(client, mocker: MockerFixture):
     assert response.status_code == 200
     assert response.json == {"message": "ok", "dirs": ['folder1', 'folder2'], "success": True}
 
-<<<<<<< HEAD
-=======
     mock_clone_repo.assert_called_once_with('https://hostname/repository.git')
->>>>>>> 9c61bd4 (feat(tests): update mocker)
 
 def test_select_folder(client, mocker: MockerFixture):
     """Test selecting a folder to run the metrics"""
