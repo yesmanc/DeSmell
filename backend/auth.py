@@ -2,7 +2,10 @@ from jwt import decode, encode
 from os import getenv
 import datetime
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 9c61bd4 (feat(tests): update mocker)
 SECRET = getenv('SECRET_KEY')
 ALGORITHM = 'HS256'
 

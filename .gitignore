@@ -9,3 +9,4 @@ venv/
 __pycache__/
 cloned_repo/
 pylint_output.json
+.pytest_cache

@@ -14,10 +14,17 @@ export default function Landing() {
   return (
     <div className={styles.content}>
       <p>Import from Gitlab, Github</p>
+<<<<<<< HEAD
       
       <form action={action}>
         <div className={styles.input}>
           <img src={clip} alt="Clip Icon" />      
+=======
+
+      <form action={action}>
+        <div className={styles.input}>
+          <img src={clip} alt="Clip Icon" />
+>>>>>>> 9c61bd4 (feat(tests): update mocker)
           <input type="text" name='url' />
         </div>
 
@@ -37,7 +44,11 @@ export default function Landing() {
       )}
     </div>
   )
+<<<<<<< HEAD
 } 
+=======
+}
+>>>>>>> 9c61bd4 (feat(tests): update mocker)
 
 const submitForm = async (previous, formData) => {
   const response = await fetch(`${VITE_API_URL}/clone-repo`, {
@@ -48,8 +59,16 @@ const submitForm = async (previous, formData) => {
     }
   })
 
+<<<<<<< HEAD
   if (!response.ok) 
     throw new Error('Failed to submit form')
 
   return response.json()  
 }
+=======
+  if (!response.ok)
+    throw new Error('Failed to submit form')
+
+  return response.json()
+}
+>>>>>>> 9c61bd4 (feat(tests): update mocker)

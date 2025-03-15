@@ -4,7 +4,11 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> 9c61bd4 (feat(tests): update mocker)
   font-family: 'Inter', sans-serif;
 }
 
@@ -24,4 +28,8 @@ body {
 #root {
   width: 100%;
   height: 100%;
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 9c61bd4 (feat(tests): update mocker)
