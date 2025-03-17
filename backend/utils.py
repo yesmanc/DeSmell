@@ -22,7 +22,7 @@ def get_sha_information():
 
 def get_project_name():
     if os.path.exists(CLONE_DIRECTORY):
-        
+
         result = subprocess.run(
             ['git', 'remote', 'get-url', 'origin'],
             cwd=CLONE_DIRECTORY,

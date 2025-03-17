@@ -32,7 +32,7 @@ def select_folder():
         "hash": commit_hash,
     }
     token = auth.make_token(payload)
-    
+
     return {'message': 'ok', 'token': token}, 200
 
 @app.route("/get-infos", methods=['POST'])
@@ -41,8 +41,7 @@ def get_infos():
     user_token = body['token']
     payload = auth.get_payload(user_token)
     return {'project-name': payload['repo-name'], 'message': 'ok'}, 200
-   
-    
+
 @app.route("/get-data", methods=['POST'])
 def get_data():
     body = request.get_json()
@@ -54,7 +53,8 @@ def get_data():
     print(f"I will run in folder {folder_name}")
     metrics.run_linter(folder_name)
     code_smells = metrics.calculate_most_common_antipatterns()
-    return {'data': code_smells, 'message': 'ok'}, 200
+    modules = metrics.calculate_most_problematic_modules()
+    return {'code_smells': code_smells, 'modules': modules, 'message': 'ok'}, 200
 
 if __name__ == '__main__':
     load_dotenv()
