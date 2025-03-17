@@ -5,27 +5,53 @@ import { useOutletContext } from 'react-router-dom'
 export default function Overview() {
   const { data } = useOutletContext()
 
-  const topFive = Object.entries(data["data"])
-    .sort(([, a], [, b]) => b.counter - a.counter)
-    .slice(0, 5)
-
   return (
     <section>
-      <div>Block 1</div>
+      <div className={styles.block}>
+        <h3>SCORE</h3>
+      </div>
+
       <div className={styles.leadboard}>
         <h3>MOST RECURRENT CODE SMELLS</h3>
         <ol>
-          {topFive.map(([key, value]) => (
-            <li key={key}>
-              {value["message"].replaceAll('-', ' ')}: {value["counter"]}
-            </li>
-          ))}
+          {data["code_smells"].map(value => {
+            const { name, count } = value
+            return (
+              <li key={name}>
+                {name.replaceAll('-', ' ')} - {count}
+              </li>
+            )
+          })}
         </ol>
       </div>
-      <div>Block 3</div>
-      <div>Block 4</div>
-      <div>Block 5</div>
-      <div>Block 6</div>
+
+      <div className={styles.leadboard}>
+        <h3>MOST PROBLEMATIC MODULES</h3>
+        <ol>
+          {data["modules"].map(value => {
+            const { module, count } = value
+            let name_module = module.split('/')
+            console.log(name_module)
+            return (
+              <li key={module}>
+                {name_module[name_module.length - 1]} - {count}
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+
+      <div className={styles.block}>
+        <h3>DUPLICATED CODE</h3>
+      </div>
+
+      <div className={styles.block}>
+        <h3>SIZE MEASURES</h3>
+      </div>
+
+      <div className={styles.block}>
+        <h3>TREEMAP</h3>
+      </div>
     </section>
   );
 }

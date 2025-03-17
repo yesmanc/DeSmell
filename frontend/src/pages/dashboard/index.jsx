@@ -27,7 +27,7 @@ export default function Dashboard() {
           </NavLink>
         </nav>
       </header>
-      { pylintData.loading ? <h1>Loading</h1> : pylintData.data && <Outlet context={{ 'data': pylintData.data }}/> }
+      {pylintData.loading ? <h1>Loading</h1> : pylintData.data && <Outlet context={{ 'data': pylintData.data }} />}
     </div>
   )
 }
