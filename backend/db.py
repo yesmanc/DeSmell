@@ -5,7 +5,7 @@ MONGO_URL = os.getenv('MONGO_URL')
 MONGO_DB = os.getenv('MONGO_DB')
 MONGO_COLLECTION = os.getenv('MONGO_COLLECTION')
 
-def save_to_db(data):
+def save_metrics(data):
     if not (MONGO_URL and MONGO_DB and MONGO_COLLECTION):
         raise Exception("Could not load env variables")
 
@@ -15,6 +15,15 @@ def save_to_db(data):
     collection.drop()
 
     collection.insert_many(data)
+
+def save_raw_metrics(data):
+    if not (MONGO_URL and MONGO_DB):
+        raise Exception("Could not load env variables")
+
+    client = MongoClient(MONGO_URL)
+    collection = client[MONGO_DB]["raw_metrics"]
+
+    collection.insert_one(data)
 
 
 def get_metrics_docs():

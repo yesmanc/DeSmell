@@ -38,4 +38,9 @@ def get_project_name():
         raise FileNotFoundError(f"The directory '{CLONE_DIRECTORY}' does not exist.")
 
 def get_directory_structure():
-    return [name for name in os.listdir(CLONE_DIRECTORY) if os.path.isdir(os.path.join(CLONE_DIRECTORY, name)) and not name.startswith('.')]
+    top_level = []
+    for name in os.listdir(CLONE_DIRECTORY):
+        if os.path.isdir(os.path.join(CLONE_DIRECTORY, name)) and not name.startswith('.'):
+            top_level.append(name)
+
+    return top_level

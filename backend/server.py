@@ -54,7 +54,8 @@ def get_data():
     metrics.run_linter(folder_name)
     code_smells = metrics.calculate_most_common_antipatterns()
     modules = metrics.calculate_most_problematic_modules()
-    return {'code_smells': code_smells, 'modules': modules, 'message': 'ok'}, 200
+    raw_metrics = metrics.get_raw_metrics(folder_name)
+    return {'code_smells': code_smells, 'modules': modules, 'raw': raw_metrics, 'message': 'ok'}, 200
 
 if __name__ == '__main__':
     load_dotenv()

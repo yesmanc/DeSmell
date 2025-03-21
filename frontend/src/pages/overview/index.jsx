@@ -31,7 +31,6 @@ export default function Overview() {
           {data["modules"].map(value => {
             const { module, count } = value
             let name_module = module.split('/')
-            console.log(name_module)
             return (
               <li key={module}>
                 {name_module[name_module.length - 1]} - {count}
@@ -45,13 +44,18 @@ export default function Overview() {
         <h3>DUPLICATED CODE</h3>
       </div>
 
-      <div className={styles.block}>
+      <div className={styles.leadboard}>
         <h3>SIZE MEASURES</h3>
+        <ol>
+          <li key='1'>Number of lines - {data["raw"][0]}</li>
+          <li key='2'>Number of classes - {data["raw"][1]}</li>
+          <li key='3'>Number of functions - {data["raw"][2]}</li>
+        </ol>
       </div>
 
       <div className={styles.block}>
         <h3>TREEMAP</h3>
       </div>
-    </section>
+    </section >
   );
 }
