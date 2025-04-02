@@ -1,14 +1,8 @@
-from flask import Flask, request
-from flask_cors import CORS
-from dotenv import load_dotenv
-import utils as ut
-import auth
-import metrics
+from flask import request
+import src.services.utils as ut
+import src.services.auth as auth
+import src.services.metrics as metrics
 
-app = Flask(__name__)
-CORS(app, origins=["*"])
-
-@app.route("/clone-repo", methods=["POST"])
 def clone():
     """
     This route clones a repo from Github or Gitlab.
@@ -19,7 +13,6 @@ def clone():
 
     return {"message": "ok", "dirs": dirs, "success": True}, 200
 
-@app.route("/select-folder", methods=["POST"])
 def select_folder():
     """
     This route selects a folder to be used for the project.
@@ -35,14 +28,12 @@ def select_folder():
 
     return {'message': 'ok', 'token': token}, 200
 
-@app.route("/get-infos", methods=['POST'])
 def get_infos():
     body = request.get_json()
     user_token = body['token']
     payload = auth.get_payload(user_token)
     return {'project-name': payload['repo-name'], 'message': 'ok'}, 200
 
-@app.route("/get-data", methods=['POST'])
 def get_data():
     body = request.get_json()
     user_token = body['token']
@@ -56,7 +47,3 @@ def get_data():
     modules = metrics.calculate_most_problematic_modules()
     raw_metrics = metrics.get_raw_metrics(folder_name)
     return {'code_smells': code_smells, 'modules': modules, 'raw': raw_metrics, 'message': 'ok'}, 200
-
-if __name__ == '__main__':
-    load_dotenv()
-    app.run('0.0.0.0', 8080, debug=True)

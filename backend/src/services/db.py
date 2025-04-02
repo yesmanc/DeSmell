@@ -86,7 +86,3 @@ def get_modules_problems(n = 5):
 
     cursor = collection.aggregate(pipeline)
     return list(cursor)
-
-
-
-

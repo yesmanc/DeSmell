@@ -6,7 +6,7 @@ import ast
 import json
 import os
 
-import db
+import src.services.db as db
 
 CLONE_DIRECTORY = "cloned_repo"
 
@@ -56,7 +56,7 @@ def get_raw_metrics(folder_name: str):
 
 def count_module_items(filepath: str):
     print(filepath)
-    with open(filepath, 'r') as f:
+    with open(filepath, 'r', encoding='utf-8-sig') as f:
         source = f.read()
 
     num_lines = len(source.splitlines())

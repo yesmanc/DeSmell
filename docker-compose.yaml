@@ -1,0 +1,30 @@
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - 5173:5173
+    depends_on:
+      - backend
+    develop:
+      watch:
+        - action: sync
+          path: ./frontend/src
+          target: /app/src
+  backend:
+    build: ./backend
+    ports:
+      - 5000:5000
+    depends_on:
+      - db
+    develop:
+      watch:
+        - action: sync
+          path: ./backend/src
+          target: /app/src
+  db:
+    image: mongo:8.0
+    ports:
+       - 27017:27017
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: pass
