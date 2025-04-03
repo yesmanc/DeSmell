@@ -17,7 +17,6 @@ const FileBrowser = ({ folders }) => {
             {folder}
           </option>
         ))}
-
       </select>
       <button type="submit">
         {isPending ? 'Loading...' : 'Submit'}

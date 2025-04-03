@@ -1,5 +1,5 @@
 from flask import request
-import src.services.utils as ut
+import src.services.utils as utils
 import src.services.auth as auth
 import src.services.metrics as metrics
 
@@ -8,8 +8,8 @@ def clone():
     This route clones a repo from Github or Gitlab.
     """
     body = request.get_json()
-    ut.clone_repository(body['url'])
-    dirs = ut.get_directory_structure()
+    utils.clone_repository(body['url'])
+    dirs = utils.get_directory_structure()
 
     return {"message": "ok", "dirs": dirs, "success": True}, 200
 
@@ -18,9 +18,9 @@ def select_folder():
     This route selects a folder to be used for the project.
     """
     body = request.get_json()
-    commit_hash = ut.get_sha_information()
+    commit_hash = utils.get_sha_information()
     payload = {
-        "repo-name": ut.get_project_name(),
+        "repo-name": utils.get_project_name(),
         "folder": body,
         "hash": commit_hash,
     }

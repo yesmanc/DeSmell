@@ -17,7 +17,12 @@ def run_linter(folder_name: str):
         sys.stdout = output_stream
 
         reporter = JSON2Reporter()
-        pylint_args = ['-j', '0' ,'--enable-all-extensions', '--output-format=json', f"./{CLONE_DIRECTORY}/{folder_name}"] 
+        pylint_args = [
+            '--rcfile=./src/services/pylintrc',
+            '--enable-all-extensions', 
+            '--output-format=json',
+            f"./{CLONE_DIRECTORY}/{folder_name}"
+        ]
         Run(pylint_args, reporter=reporter, exit=False)
 
         sys.stdout = old_sysout

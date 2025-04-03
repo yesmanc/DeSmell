@@ -1,0 +1,9 @@
+[MESSAGES CONTROL]
+disable=all
+enable=
+    too-complex,
+    duplicate-code,
+    too-many-arguments,
+    too-many-locals,
+    too-many-instance-attributes,
+    too-many-statements
