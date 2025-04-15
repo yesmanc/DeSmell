@@ -1,4 +1,4 @@
-from flask import Blueprint, request
+from flask import Blueprint
 from src.controllers.RepositoryController import get_data, get_infos, select_folder, clone
 
 repo_bp = Blueprint('repo_bp', __name__, url_prefix='/repo')
