@@ -33,16 +33,19 @@ export default function Landing() {
       )}
 
       {state && state.success && (
-        <FileBrowser folders={state.dirs} />
+        <FileBrowser folders={state.dirs} projectId={state.projectId} />
       )}
     </div>
   )
 }
 
 const submitForm = async (previous, formData) => {
-  const response = await fetch(`${VITE_API_URL}/clone-repo`, {
+  const response = await fetch(`${VITE_API_URL}/repo/clone-repo`, {
     method: 'POST',
-    body: JSON.stringify({ 'url': formData.get('url') }),
+    body: JSON.stringify({
+      "url": formData.get('url'),
+      "token": localStorage.getItem('token')
+    }),
     headers: {
       'Content-Type': 'application/json'
     }

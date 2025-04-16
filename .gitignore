@@ -7,6 +7,6 @@ dist/
 # Py files
 venv/
 __pycache__/
-cloned_repo/
+clone-repos/
 pylint_output.json
 .pytest_cache

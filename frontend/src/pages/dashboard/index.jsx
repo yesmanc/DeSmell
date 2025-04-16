@@ -16,8 +16,8 @@ export default function Dashboard() {
       'Content-Type': 'application/json',
     },
   }
-  const projectData = useFetch(`${VITE_API_URL}/get-infos`, request)
-  const pylintData = useFetch(`${VITE_API_URL}/get-data`, request)
+  const projectData = useFetch(`${VITE_API_URL}/repo/get-infos`, request)
+  const pylintData = useFetch(`${VITE_API_URL}/repo/get-data`, request)
 
   return (
     <div className={styles.content}>

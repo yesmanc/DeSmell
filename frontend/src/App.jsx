@@ -3,17 +3,21 @@ import Dashboard from "./pages/dashboard"
 import Landing from "./pages/landing"
 import Overview from './pages/overview'
 import Modules from './pages/modules'
+import Login from './pages/authentication'
+import Projects from './pages/projects'
 
 const App = () => {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />}>
           <Route index element={<Navigate to="overview" replace />} />
           <Route path="overview" element={<Overview />} />
           <Route path="modules" element={<Modules />} />
         </Route>
+        <Route path="/projects" element={<Projects />} />
       </Routes>
     </BrowserRouter>
   )
