@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Outlet, NavLink } from 'react-router-dom'
+import { Outlet, NavLink, useParams } from 'react-router-dom'
 import styles from './style.module.css'
 import github from '/github.svg'
 import { useFetch } from '../../components/hooks/useFetch'
@@ -7,17 +7,21 @@ import { useFetch } from '../../components/hooks/useFetch'
 const VITE_API_URL = import.meta.env.VITE_API_URL
 
 export default function Dashboard() {
+  const { projectId } = useParams()
+  console.log(projectId)
+  const token = localStorage.getItem('token')
   const request = {
     method: 'POST',
     body: JSON.stringify({
-      token: localStorage.getItem('token')
+      "projectId": projectId,
     }),
     headers: {
       'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
     },
   }
-  const projectData = useFetch(`${VITE_API_URL}/repo/get-infos`, request)
-  const pylintData = useFetch(`${VITE_API_URL}/repo/get-data`, request)
+  const projectData = useFetch(`${VITE_API_URL}/metric/get-infos`, request)
+  const pylintData = useFetch(`${VITE_API_URL}/metric/get-data`, request)
 
   return (
     <div className={styles.content}>
@@ -28,11 +32,11 @@ export default function Dashboard() {
         </div>
 
         <nav>
-          <NavLink to="/dashboard/overview" className={({ isActive }) => isActive ? styles.active : ''}>
+          <NavLink to={`/dashboard/${projectId}/overview`} className={({ isActive }) => isActive ? styles.active : ''}>
             OVERVIEW
           </NavLink>
 
-          <NavLink to="/dashboard/modules" className={({ isActive }) => isActive ? styles.active : ''}>
+          <NavLink to={`/dashboard/${projectId}/modules`} className={({ isActive }) => isActive ? styles.active : ''}>
             MODULES
           </NavLink>
         </nav>

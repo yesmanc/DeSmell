@@ -17,12 +17,13 @@ class ProjectService:
             'user_id': payload['user_id'],
         })
 
-
         projects = []
 
         for doc in cursor:
+            print('doc', doc)
             projects.append({
-                "name": doc["name"]
+                "name": str(doc['_id']),
+                "path": doc['path']
             })
 
         return projects
@@ -42,9 +43,49 @@ class ProjectService:
         client = MongoClient(self.MONGO_URL)
         collection = client[self.MONGO_DB]['projects']
 
-        collection.update_one(
-            {'_id': ObjectId(project_id)},
-            {'$set': {
-                'target_folder': target_folder
-            }}
-        )
+        print('project_id', project_id)
+
+        try:
+            result = collection.update_one(
+                {'_id': ObjectId(project_id)},
+                {'$set': {
+                    'target_folder': target_folder
+                }}
+            )
+            return result.modified_count > 0
+        except Exception as e:
+            print(f'Error type: {type(e).__name__}')
+            print(f'Error: {e}')
+            return False
+
+    def set_project_as_active(self, project_id):
+        client = MongoClient(self.MONGO_URL)
+        collection = client[self.MONGO_DB]['projects']
+
+        try:
+            result = collection.update_one(
+                {'_id': ObjectId(project_id)},
+                {'$set': {
+                    'active': True
+                }}
+            )
+            return result.modified_count > 0
+        except Exception as e:
+            print(f'Error type: {type(e).__name__}')
+            print(f'Error: {e}')
+            return False
+
+    def is_project_active(self, project_id):
+        client = MongoClient(self.MONGO_URL)
+        collection = client[self.MONGO_DB]['projects']
+
+        try:
+            result = collection.find_one(
+                {'_id': ObjectId(project_id)},
+                {'active': 1}
+            )
+            return result['active'] if result else False
+        except Exception as e:
+            print(f'Error type: {type(e).__name__}')
+            print(f'Error: {e}')
+            return False

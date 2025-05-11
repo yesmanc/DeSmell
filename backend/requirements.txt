@@ -4,3 +4,4 @@ pylint
 python-dotenv
 pyjwt
 pymongo
+GitPython

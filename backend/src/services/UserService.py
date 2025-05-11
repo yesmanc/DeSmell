@@ -17,41 +17,54 @@ class UserService:
         client = MongoClient(self.MONGO_URL)
         collection = client[self.MONGO_DB]['users']
 
-        doc = collection.find_one({
-            'name': username,
-            'password': password
-        })
+        try:
+            doc = collection.find_one({
+                'name': username,
+                'password': password
+            })
 
-        if doc:
-            print(doc)
-            return True
-
-        return False
+            if doc:
+                print(doc)
+                return True
+            else:
+                print('User not found')
+                return False
+        except Exception as e:
+            print(f'Error type: {type(e).__name__}')
+            print(f'Error: {e}')
+            return False
 
     def create_token(self, username, password):
         client = MongoClient(self.MONGO_URL)
         collection = client[self.MONGO_DB]['users']
 
-        doc = collection.find_one({
-            'name': username,
-            'password': password
-        })
+        try:
+            doc = collection.find_one({
+                'name': username,
+                'password': password
+            })
 
-        if not doc:
-            return
+            if not doc:
+                return
 
-        payload = {
-            'user_id': str(doc['_id']),
-            'username': username,
-            'exp': datetime.now(timezone.utc) + timedelta(hours=1)
-        }
+            payload = {
+                'user_id': str(doc['_id']),
+                'username': username,
+                'exp': datetime.now(timezone.utc) + timedelta(hours=1)
+            }
 
-        token = encode(payload, self.SECRET, self.ALGORITHM)
-        return token
+            token = encode(payload, self.SECRET, self.ALGORITHM)
+            return token
+        except Exception as e:
+            print(f'Error type: {type(e).__name__}')
+            print(f'Error: {e}')
+            return None
 
     def decode_token(self, token):
         try:
             payload = decode(token, self.SECRET, self.ALGORITHM)
             return payload
         except Exception as e:
-            print(e)
+            print(f'Error type: {type(e).__name__}')
+            print(f'Error: {e}')
+            return None

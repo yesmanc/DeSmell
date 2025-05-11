@@ -9,10 +9,17 @@ class GitService:
         self.repo_url = None
 
     def clone_repository(self, repo_url):
+        if not os.path.exists(self.CLONE_DIRECTORY):
+            os.makedirs(self.CLONE_DIRECTORY)
+
         folder_name = str(uuid.uuid4()) + str(int(time.time()))
         full_path = os.path.join(self.CLONE_DIRECTORY, folder_name)
-        Repo.clone_from(repo_url, full_path)
-        return folder_name
+        try:
+            Repo.clone_from(repo_url, full_path)
+            return folder_name
+        except Exception as e:
+            print(f"Error cloning repository: {e}")
+            return None
 
     def get_sha_information(self, folder_name):
         repo = Repo(f"{self.CLONE_DIRECTORY}/{folder_name}")

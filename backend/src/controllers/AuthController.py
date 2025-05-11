@@ -10,6 +10,7 @@ class AuthController:
         username = body['username']
         password = body['password']
 
+        print(f"Trying to login user {username} with password {password}")
 
         if not self.userService.valid_user(username, password):
             return {"message": "User not authorized", "success": False}, 401

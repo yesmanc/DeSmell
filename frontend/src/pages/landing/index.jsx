@@ -40,14 +40,15 @@ export default function Landing() {
 }
 
 const submitForm = async (previous, formData) => {
-  const response = await fetch(`${VITE_API_URL}/repo/clone-repo`, {
+  const token = localStorage.getItem('token')
+  const response = await fetch(`${VITE_API_URL}/project/clone-repo`, {
     method: 'POST',
     body: JSON.stringify({
       "url": formData.get('url'),
-      "token": localStorage.getItem('token')
     }),
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
     }
   })
 

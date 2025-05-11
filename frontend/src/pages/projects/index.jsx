@@ -8,13 +8,13 @@ const VITE_API_URL = import.meta.env.VITE_API_URL
 let navigate = null
 export default function Projects() {
   navigate = useNavigate()
+
+  const token = localStorage.getItem('token')
   const request = {
-    method: 'POST',
-    body: JSON.stringify({
-      token: localStorage.getItem('token')
-    }),
+    method: 'GET',
     headers: {
       'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
     },
   }
   const response = useFetch(`${VITE_API_URL}/project/get-projects`, request)
@@ -26,7 +26,7 @@ export default function Projects() {
 
       {response.data && response.data['projects'].map(e => {
         return (
-          <p key={e['name']}>{e['name']}</p>
+          <a key={e['name']} href={`/dashboard/${e['name']}`}>{e['name']}</a>
         )
       })}
     </div>

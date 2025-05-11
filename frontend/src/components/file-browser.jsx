@@ -17,7 +17,7 @@ export default function FileBrowser({ folders, projectId }) {
           </option>
         ))}
       </select>
-      <input type="hidden" name={projectId} />
+      <input type="hidden" name="projectId" value={projectId} />
       <button type="submit">
         {isPending ? 'Loading...' : 'Submit'}
       </button>
@@ -26,24 +26,22 @@ export default function FileBrowser({ folders, projectId }) {
 }
 
 const submitFolder = async (previous, formData) => {
-  const response = await fetch(`${VITE_API_URL}/repo/select-folder`, {
+  const token = localStorage.getItem('token')
+  const response = await fetch(`${VITE_API_URL}/project/select-folder`, {
     method: 'POST',
     body: JSON.stringify({
       "folder": formData.get('folder'),
       "projectId": formData.get('projectId'),
-      "token": localStorage.getItem('token')
     }),
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
     }
   })
 
   if (!response.ok)
     throw new Error('Failed to submit form')
 
-  const body = await response.json()
-
-  localStorage.setItem('token', body.token)
-  navigate('/dashboard')
+  navigate(`/dashboard/${formData.get('projectId')}/overview`)
   return response.json()
 }
