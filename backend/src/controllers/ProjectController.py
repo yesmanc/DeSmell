@@ -1,8 +1,12 @@
 from flask import request
 
+from src.middlewares.AuthMiddleware import AuthMiddleware
+
 from src.services.GitService import GitService
 from src.services.ProjectService import ProjectService
 from src.services.UserService import UserService
+
+auth_middleware = AuthMiddleware()
 
 class ProjectController:
     def __init__(self):
@@ -10,40 +14,24 @@ class ProjectController:
         self.userService = UserService()
         self.gitService = GitService()
 
-    def get_projects(self):
-        token = request.headers.get("Authorization")
-        if not token:
-            return {"message": "Token not provided", "success": False}, 401
-
-        token = token.split(" ")[1]  # Remove "Bearer" prefix
-        payload = self.userService.decode_token(token)
-
-        if not payload:
-            return {"message": "Invalid token", "success": False}, 401
-
+    @auth_middleware
+    def get_projects(self, payload):
         projects = self.projectService.get_projects(payload)
         return {"message": "ok", "success": True, "projects": projects}, 200
 
-    def clone(self):
+    @auth_middleware
+    def clone(self, payload):
         """
         This route clones a repo from Github or Gitlab.
         """
-        token = request.headers.get("Authorization")
-        if not token:
-            return {"message": "Token not provided", "success": False}, 401
-        token = token.split(" ")[1]  # Remove "Bearer" prefix
-        payload = self.userService.decode_token(token)
+        body = request.get_json()
+        folder_name = self.gitService.clone_repository(body['url'])
+        project_id = self.projectService.create_project(folder_name, payload['user_id'])
+        dirs = self.gitService.get_directory_structure(folder_name)
+        return {"message": "ok", "dirs": dirs, "projectId": project_id, "success": True}, 200
 
-        if payload:
-            body = request.get_json()
-            folder_name = self.gitService.clone_repository(body['url'])
-            project_id = self.projectService.create_project(folder_name, payload['user_id'])
-            dirs = self.gitService.get_directory_structure(folder_name)
-            return {"message": "ok", "dirs": dirs, "projectId": project_id, "success": True}, 200
-        else:
-            return {"message": "could not validate user", "success": False}, 401
-
-    def select_folder(self):
+    @auth_middleware
+    def select_folder(self, payload):
         """
         This route selects a folder to be used for the project.
         """
