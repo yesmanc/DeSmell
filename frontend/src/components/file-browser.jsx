@@ -4,11 +4,10 @@ import { useNavigate } from 'react-router-dom'
 const VITE_API_URL = import.meta.env.VITE_API_URL
 let navigate = undefined
 
-const FileBrowser = ({ folders }) => {
+export default function FileBrowser({ folders, projectId }) {
   navigate = useNavigate()
 
   const [data, action, isPending] = useActionState(submitFolder, undefined)
-
   return (
     <form action={action}>
       <select name="folder" id="folder-select">
@@ -18,6 +17,7 @@ const FileBrowser = ({ folders }) => {
           </option>
         ))}
       </select>
+      <input type="hidden" name="projectId" value={projectId} />
       <button type="submit">
         {isPending ? 'Loading...' : 'Submit'}
       </button>
@@ -26,23 +26,22 @@ const FileBrowser = ({ folders }) => {
 }
 
 const submitFolder = async (previous, formData) => {
-
-  const response = await fetch(`${VITE_API_URL}/select-folder`, {
+  const token = localStorage.getItem('token')
+  const response = await fetch(`${VITE_API_URL}/project/select-folder`, {
     method: 'POST',
-    body: JSON.stringify(formData.get('folder')),
+    body: JSON.stringify({
+      "folder": formData.get('folder'),
+      "projectId": formData.get('projectId'),
+    }),
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
     }
   })
 
   if (!response.ok)
     throw new Error('Failed to submit form')
 
-  const body = await response.json()
-
-  localStorage.setItem('token', body.token)
-  navigate('/dashboard')
+  navigate(`/dashboard/${formData.get('projectId')}/overview`)
   return response.json()
 }
-
-export default FileBrowser
