@@ -11,17 +11,14 @@ export default function Dashboard() {
   console.log(projectId)
   const token = localStorage.getItem('token')
   const request = {
-    method: 'POST',
-    body: JSON.stringify({
-      "projectId": projectId,
-    }),
+    method: 'GET',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`
     },
   }
-  const projectData = useFetch(`${VITE_API_URL}/metric/get-infos`, request)
-  const pylintData = useFetch(`${VITE_API_URL}/metric/get-data`, request)
+  const projectData = useFetch(`${VITE_API_URL}/metric/get-infos/${projectId}`, request)
+  const pylintData = useFetch(`${VITE_API_URL}/metric/get-data/${projectId}`, request)
 
   return (
     <div className={styles.content}>

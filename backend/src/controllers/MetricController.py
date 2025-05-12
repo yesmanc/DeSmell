@@ -15,15 +15,23 @@ class MetricController:
         self.projectService = ProjectService()
 
     @auth_middleware
-    def get_infos(self, payload):
-        return {'project-name': "projeto", 'message': 'ok'}, 200
+    def get_infos(self, id, payload):
+        result = self.projectService.get_project_by_id(id)
+        if not result:
+            return {"message": "could not find project", "success": False}, 500
+
+        return {'project-name': result['name'], 'message': 'ok'}, 200
 
     @auth_middleware
-    def get_data(self, payload):
-        body = request.get_json()
-        project_id = body['projectId']
+    def get_data(self, id, payload):
+        project_id = id 
         print(f"I will run in this project: {project_id}")
-        self.metricsService.set_project(project_id)
+
+        result = self.projectService.get_project_by_id(project_id)
+        if not result:
+            return {"message": "could not find project", "success": False}, 500
+
+        self.metricsService.set_project(project_id, result['path'], result['target_folder'])
 
         is_project_active = self.projectService.is_project_active(project_id)
         if not is_project_active:

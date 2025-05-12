@@ -9,16 +9,17 @@ class UserService:
         self.ALGORITHM = 'HS256'
         self.MONGO_URL = os.getenv('MONGO_URL')
         self.MONGO_DB = os.getenv('MONGO_DB')
+        self.collection = self._get_mongo_collection('users')
 
-        if not (self.MONGO_DB and self.MONGO_URL):
-            raise Exception('Could not get env vars')
+    def _get_mongo_collection(self, collection_name):
+        if not (self.MONGO_URL and self.MONGO_DB):
+            raise Exception("Could not load env variables")
+        client = MongoClient(self.MONGO_URL)
+        return client[self.MONGO_DB][collection_name]
 
     def valid_user(self, username, password):
-        client = MongoClient(self.MONGO_URL)
-        collection = client[self.MONGO_DB]['users']
-
         try:
-            doc = collection.find_one({
+            doc = self.collection.find_one({
                 'name': username,
                 'password': password
             })
@@ -35,11 +36,8 @@ class UserService:
             return False
 
     def create_token(self, username, password):
-        client = MongoClient(self.MONGO_URL)
-        collection = client[self.MONGO_DB]['users']
-
         try:
-            doc = collection.find_one({
+            doc = self.collection.find_one({
                 'name': username,
                 'password': password
             })

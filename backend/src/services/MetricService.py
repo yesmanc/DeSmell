@@ -1,36 +1,32 @@
 import sys
+import os
+import ast
+import json
 from io import StringIO
 from pylint.lint import Run
 from pylint.reporters.json_reporter import JSON2Reporter
-import ast
-import json
-import os
 from pymongo import MongoClient
-from bson.objectid import ObjectId
 
 class MetricService:
     def __init__(self):
         self.CLONE_DIRECTORY = "clone-repos"
         self.MONGO_URL = os.getenv('MONGO_URL')
         self.MONGO_DB = os.getenv('MONGO_DB')
-        self.MONGO_COLLECTION = 'metrics'
+        self.collection = self._get_mongo_collection('metrics')
         self.project_id = None
         self.project_path = None
         self.target_folder = None
 
-    def set_project(self, project_id):
+    def _get_mongo_collection(self, collection_name):
+        if not (self.MONGO_URL and self.MONGO_DB):
+            raise Exception("Could not load env variables")
+        client = MongoClient(self.MONGO_URL)
+        return client[self.MONGO_DB][collection_name]
+
+    def set_project(self, project_id, project_path, project_folder):
         self.project_id = project_id
-        # get the project folder from the database
-        client = MongoClient(self.MONGO_URL) 
-        collection = client[self.MONGO_DB]['projects']
-        project = collection.find_one({'_id': ObjectId(project_id)})
-        if project:
-            self.project_path = project.get('path')
-            self.target_folder = project.get('target_folder')
-            print(f"Project path: {self.project_path}")
-            print(f"Target folder: {self.target_folder}")
-        else:
-            raise Exception("Project not found")
+        self.project_path = project_path
+        self.target_folder = project_folder
 
     def run_linter(self):
         try:
@@ -56,7 +52,7 @@ class MetricService:
             for item in json_output:
                 item['project_id'] = self.project_id
 
-            self.save_metrics(json_output, self.MONGO_COLLECTION)
+            self.save_metrics(json_output, 'metrics')
 
             print('Pylint run was successful')
             return True
@@ -66,20 +62,10 @@ class MetricService:
             return False
 
     def save_metrics(self, document, collection_name):
-        if not (self.MONGO_URL and self.MONGO_DB):
-            raise Exception("Could not load env variables")
-
-        client = MongoClient(self.MONGO_URL)
-        collection = client[self.MONGO_DB][collection_name]
+        collection = self._get_mongo_collection(collection_name)
         collection.insert_many(document)
 
     def calculate_most_common_antipatterns(self, n=5):
-        if not (self.MONGO_URL and self.MONGO_DB and self.MONGO_COLLECTION):
-            raise Exception("Could not load env variables")
-
-        client = MongoClient(self.MONGO_URL)
-        collection = client[self.MONGO_DB][self.MONGO_COLLECTION]
-
         pipeline = [
             {"$match": {
                 "project_id": self.project_id,
@@ -103,17 +89,11 @@ class MetricService:
             }}
         ]
 
-        cursor = collection.aggregate(pipeline)
+        cursor = self.collection.aggregate(pipeline)
 
         return list(cursor)
 
     def calculate_most_problematic_modules(self, n=5):
-        if not (self.MONGO_URL and self.MONGO_DB and self.MONGO_COLLECTION):
-            raise Exception("Could not load env variables")
-
-        client = MongoClient(self.MONGO_URL)
-        collection = client[self.MONGO_DB][self.MONGO_COLLECTION]
-
         pipeline = [
             {"$match": {
                 "project_id": self.project_id,
@@ -137,7 +117,7 @@ class MetricService:
             }}
         ]
 
-        cursor = collection.aggregate(pipeline)
+        cursor = self.collection.aggregate(pipeline)
         return list(cursor)
 
     def get_raw_metrics(self):
@@ -190,4 +170,3 @@ class MetricService:
         }], 'raw_metrics')
 
         return num_lines, class_count, function_count
-

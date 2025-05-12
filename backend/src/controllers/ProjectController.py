@@ -26,7 +26,8 @@ class ProjectController:
         """
         body = request.get_json()
         folder_name = self.gitService.clone_repository(body['url'])
-        project_id = self.projectService.create_project(folder_name, payload['user_id'])
+        project_name = self.gitService.get_project_name(folder_name)
+        project_id = self.projectService.create_project(folder_name, project_name, payload['user_id'])
         dirs = self.gitService.get_directory_structure(folder_name)
         return {"message": "ok", "dirs": dirs, "projectId": project_id, "success": True}, 200
 
