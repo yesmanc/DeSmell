@@ -53,6 +53,7 @@ class MetricService:
                 item['project_id'] = self.project_id
 
             self.save_metrics(json_output, 'metrics')
+            self.get_raw_metrics()
 
             print('Pylint run was successful')
             return True
@@ -60,6 +61,32 @@ class MetricService:
         except Exception as e:
             print(f'Error running pylint: {e}')
             return False
+
+    def get_size_metrics(self):
+        pipeline = [
+            {"$match": {
+                "project_id": self.project_id,
+            }},
+            {"$group": {
+                "_id": None,
+                "total_lines": {
+                    "$sum": "$num_lines"
+                },
+                "total_classes": {
+                    "$sum": "$num_classes"
+                },
+                "total_functions": {
+                    "$sum": "$num_functions"
+                }
+            }}
+        ]
+
+        collection = self._get_mongo_collection('raw_metrics')
+        cursor = collection.aggregate(pipeline)
+        result = list(cursor)
+        if result:
+            result = result[0]
+            return [result['total_lines'], result['total_classes'], result['total_functions']]
 
     def save_metrics(self, document, collection_name):
         collection = self._get_mongo_collection(collection_name)
@@ -141,7 +168,7 @@ class MetricService:
                 for subpath in os.listdir(current_path):
                     queue.append(os.path.join(current_path, subpath))
 
-        return [total_lines, total_classes, total_functions]
+        return True
 
     def count_module_items(self, filepath: str):
         print(filepath)
@@ -170,3 +197,34 @@ class MetricService:
         }], 'raw_metrics')
 
         return num_lines, class_count, function_count
+
+    def get_treemap_data(self):
+        pipeline = [
+            {"$match": {
+                "project_id": self.project_id,
+            }},
+            {"$group": {
+                "_id": "$path",
+                "count": {
+                    "$sum": 1 
+                }
+            }},
+            {"$lookup": {
+                "from": "raw_metrics",
+                "localField": "_id",
+                "foreignField": "path",
+                "as": "metrics"
+            }},
+            {"$unwind": {
+                "path": "$metrics",
+            }},
+            {"$project": {
+                "_id": 0,
+                "path": "$_id",
+                "count": "$count",
+                "size": "$metrics.num_lines",
+            }}
+        ]
+
+        cursor = self.collection.aggregate(pipeline)
+        return list(cursor)

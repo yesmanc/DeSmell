@@ -42,5 +42,12 @@ class MetricController:
 
         code_smells = self.metricsService.calculate_most_common_antipatterns()
         modules = self.metricsService.calculate_most_problematic_modules()
-        raw_metrics = self.metricsService.get_raw_metrics()
-        return {'code_smells': code_smells, 'modules': modules, 'raw': raw_metrics, 'message': 'ok'}, 200
+        raw_metrics = self.metricsService.get_size_metrics()
+        treemap_data = self.metricsService.get_treemap_data()
+        return {
+            'code_smells': code_smells, 
+            'modules': modules,
+            'raw': raw_metrics,
+            'treemap': treemap_data,
+            'message': 'ok'
+        }, 200
