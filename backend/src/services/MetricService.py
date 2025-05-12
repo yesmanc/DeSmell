@@ -202,6 +202,7 @@ class MetricService:
         pipeline = [
             {"$match": {
                 "project_id": self.project_id,
+                "message-id": {"$ne": "R0801"}  # Exclude duplicate code messages
             }},
             {"$group": {
                 "_id": "$path",
@@ -220,7 +221,7 @@ class MetricService:
             }},
             {"$project": {
                 "_id": 0,
-                "path": "$_id",
+                "name": "$_id",
                 "count": "$count",
                 "size": "$metrics.num_lines",
             }}
