@@ -202,30 +202,28 @@ class MetricService:
         pipeline = [
             {"$match": {
                 "project_id": self.project_id,
-                "message-id": {"$ne": "R0801"}  # Exclude duplicate code messages
-            }},
-            {"$group": {
-                "_id": "$path",
-                "count": {
-                    "$sum": 1 
-                }
             }},
             {"$lookup": {
-                "from": "raw_metrics",
-                "localField": "_id",
+                "from": "metrics",
+                "localField": "path",
                 "foreignField": "path",
-                "as": "metrics"
+                "as": "count"
             }},
-            {"$unwind": {
-                "path": "$metrics",
+            {"$match": {
+                "num_lines": { "$gt": 0 }
             }},
             {"$project": {
                 "_id": 0,
-                "name": "$_id",
-                "count": "$count",
-                "size": "$metrics.num_lines",
+                "name": "$path",
+                "num_lines": "$num_lines",
+                "num_classes": "$num_classes",
+                "num_functions": "$num_functions",
+                "count": {
+                    "$size": "$count"
+                }
             }}
         ]
 
-        cursor = self.collection.aggregate(pipeline)
+        collection = self._get_mongo_collection('raw_metrics')
+        cursor = collection.aggregate(pipeline)
         return list(cursor)

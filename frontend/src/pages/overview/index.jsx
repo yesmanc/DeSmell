@@ -32,7 +32,7 @@ export default function Overview() {
   console.log(counts)
 
   return (
-    <section>
+    <section className={styles.overview}>
       <div className={styles.block}>
         <h3>SCORE</h3>
       </div>
@@ -92,7 +92,7 @@ export default function Overview() {
         >
           <Treemap
             data={data["treemap"]}
-            dataKey="size"
+            dataKey="num_lines"
             nameKey="name"
             stroke="#fff"
             fill="#8884d8"

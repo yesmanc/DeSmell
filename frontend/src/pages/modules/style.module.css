@@ -1,0 +1,61 @@
+.modules {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
+}
+
+.files {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+
+    background-color: white;
+    padding: 2rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+
+    max-width: 1000px;
+
+    gap: 0.5rem;
+}
+
+.modules_header {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    width: 100%;
+    gap: 10px;
+
+    p {
+        margin: 0;
+        padding: 0;
+        font-size: 1rem;
+        color: #585858;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    padding-bottom: 1rem;
+}
+
+.modules_header p:first-child {
+    text-align: left;
+}
+
+.module {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    width: 100%;
+    gap: 10px;
+}
+
+.module p {
+    margin: 0;
+    padding: 0;
+    font-size: 1rem;
+    text-align: center;
+}
+
+.module p:first-child {
+    text-align: left;
+}
