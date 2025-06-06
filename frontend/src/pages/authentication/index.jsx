@@ -11,32 +11,77 @@ export default function Login() {
 
   return (
     <div className={styles.container}>
-      <h3>Login Page</h3>
-      <form action={action}>
-        <div className={styles.input}>
-          <label htmlFor="username">Username</label>
-          <input type="text" id="username" name="username" required />
+      <div className={styles.card}>
+        <div className={styles.header}>
+          <h1 className={styles.title}>Welcome back</h1>
+          <p className={styles.description}>
+            Enter your credentials to access your account
+          </p>
         </div>
-        <div className={styles.input}>
-          <label htmlFor="password">Password</label>
-          <input type="password" id="password" name="password" required />
-        </div>
-        <button className={styles.submit} type="submit" disabled={isPending}>
-          {isPending ? 'Logging in...' : 'Login'}
-        </button>
-      </form>
+        
+        <form action={action} className={styles.form}>
+          <div className={styles.inputGroup}>
+            <label htmlFor="username" className={styles.label}>
+              Username
+            </label>
+            <input 
+              type="text" 
+              id="username" 
+              name="username" 
+              required 
+              className={styles.input}
+              placeholder="Enter your username"
+            />
+          </div>
+          
+          <div className={styles.inputGroup}>
+            <label htmlFor="password" className={styles.label}>
+              Password
+            </label>
+            <input 
+              type="password" 
+              id="password" 
+              name="password" 
+              required 
+              className={styles.input}
+              placeholder="Enter your password"
+            />
+          </div>
+          
+          <button 
+            className={`${styles.button} ${isPending ? styles.buttonDisabled : ''}`} 
+            type="submit" 
+            disabled={isPending}
+          >
+            {isPending ? (
+              <>
+                <span className={styles.spinner}></span>
+                Signing in...
+              </>
+            ) : (
+              'Sign in'
+            )}
+          </button>
+        </form>
 
-      {state && !state.success && (
-        <div className={`message error`}>
-          {state.message}
-        </div>
-      )}
+        {state && !state.success && (
+          <div className={styles.alertError}>
+            <svg className={styles.alertIcon} fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+            </svg>
+            {state.message}
+          </div>
+        )}
 
-      {state && state.success && (
-        <div className={`message success`}>
-          Login successful! Redirecting...
-        </div>
-      )}
+        {state && state.success && (
+          <div className={styles.alertSuccess}>
+            <svg className={styles.alertIcon} fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+            </svg>
+            Login successful! Redirecting...
+          </div>
+        )}
+      </div>
     </div>
   )
 }
