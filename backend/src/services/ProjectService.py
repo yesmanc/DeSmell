@@ -24,7 +24,8 @@ class ProjectService:
         for doc in cursor:
             print('doc', doc)
             projects.append({
-                "name": str(doc['_id']),
+                "id": str(doc['_id']),
+                "name": doc['name'],
                 "path": doc['path']
             })
 

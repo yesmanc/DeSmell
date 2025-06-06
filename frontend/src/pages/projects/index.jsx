@@ -26,7 +26,7 @@ export default function Projects() {
 
       {response.data && response.data['projects'].map(e => {
         return (
-          <a key={e['name']} href={`/dashboard/${e['name']}`}>{e['name']}</a>
+          <a key={e['id']} href={`/dashboard/${e['id']}`}>{e['name']}</a>
         )
       })}
     </div>
