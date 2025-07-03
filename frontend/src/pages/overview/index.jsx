@@ -9,10 +9,35 @@ export default function Overview() {
 
   const treemapData = data["treemap"] || []
   
-  const labels = treemapData.map(item => item.name ? item.name.split('/').pop() : 'Unknown')
+  const labels = treemapData.map(item => {
+    const fileName = item.name ? item.name.split('/').pop() : 'Unknown'
+    const codeSmells = item.count || 0
+    const lines = item.num_lines || 0
+    return `${fileName}<br>${codeSmells} smells<br>${lines} lines`
+  })
+  
   const parents = treemapData.map(() => '')
-  const values = treemapData.map(item => item.size || item.count || 1)
+  const values = treemapData.map(item => item.num_lines || 1)
   const ids = treemapData.map((item, index) => item.name || `item-${index}`)
+
+  // Create detailed hover text
+  const hoverText = treemapData.map(item => {
+    const fileName = item.name ? item.name.split('/').pop() : 'Unknown'
+    const fullPath = item.name || 'Unknown path'
+    const codeSmells = item.count || 0
+    const lines = item.num_lines || 0
+    const functions = item.num_functions || 0
+    const classes = item.num_classes || 0
+    const density = lines > 0 ? (codeSmells / lines * 100).toFixed(2) : '0.00'
+    
+    return `<b>${fileName}</b><br>` +
+           `Path: ${fullPath}<br>` +
+           `Code Smells: ${codeSmells}<br>` +
+           `Lines: ${lines}<br>` +
+           `Functions: ${functions}<br>` +
+           `Classes: ${classes}<br>` +
+           `Smell Density: ${density}%`
+  })
 
   // Calculate code smell density ratios
   const codeSmellRatios = treemapData.map(item => {
@@ -27,8 +52,8 @@ export default function Overview() {
   const colors = codeSmellRatios.map(ratio => {
     const normalized = maxRatio > minRatio ? (ratio - minRatio) / (maxRatio - minRatio) : 0
     
-    const blue = { r: 30, g: 64, b: 175 }    // #1e40af
-    const orange = { r: 234, g: 88, b: 12 }  // #ea580c
+    const blue = { r: 12, g: 123, b: 220 }
+    const orange = { r: 255, g: 194, b: 10 }
     
     const r = Math.floor(blue.r + (orange.r - blue.r) * normalized)
     const g = Math.floor(blue.g + (orange.g - blue.g) * normalized)
@@ -98,6 +123,8 @@ export default function Overview() {
               parents: parents,
               values: values,
               ids: ids,
+              text: hoverText,
+              hovertemplate: '%{text}<extra></extra>',
               marker: {
                 colors: colors,
                 colorscale: 'RdYlGn_r',
@@ -107,7 +134,7 @@ export default function Overview() {
                   color: 'white'
                 }
               },
-              textinfo: 'label+value',
+              textinfo: 'label',
               textfont: {
                 size: 14,
               },
