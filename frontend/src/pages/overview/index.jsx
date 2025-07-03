@@ -13,14 +13,28 @@ export default function Overview() {
   const parents = treemapData.map(() => '')
   const values = treemapData.map(item => item.size || item.count || 1)
   const ids = treemapData.map((item, index) => item.name || `item-${index}`)
-  
-  const maxValue = Math.max(...values)
-  const minValue = Math.min(...values)
-  const colors = values.map(value => {
-    const normalized = (value - minValue) / (maxValue - minValue)
-    const red = Math.floor(normalized * 255)
-    const green = 255 - red
-    return `rgb(${red}, ${green}, 0)`
+
+  // Calculate code smell density ratios
+  const codeSmellRatios = treemapData.map(item => {
+    const codeSmells = item.count || 0
+    const lines = item.num_lines || 1 // Avoid division by zero
+    return codeSmells / lines
+  })
+
+  const maxRatio = Math.max(...codeSmellRatios)
+  const minRatio = Math.min(...codeSmellRatios)
+
+  const colors = codeSmellRatios.map(ratio => {
+    const normalized = maxRatio > minRatio ? (ratio - minRatio) / (maxRatio - minRatio) : 0
+    
+    const blue = { r: 30, g: 64, b: 175 }    // #1e40af
+    const orange = { r: 234, g: 88, b: 12 }  // #ea580c
+    
+    const r = Math.floor(blue.r + (orange.r - blue.r) * normalized)
+    const g = Math.floor(blue.g + (orange.g - blue.g) * normalized)
+    const b = Math.floor(blue.b + (orange.b - blue.b) * normalized)
+    
+    return `rgb(${r}, ${g}, ${b})`
   })
 
   return (
