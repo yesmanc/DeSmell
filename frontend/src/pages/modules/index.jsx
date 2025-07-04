@@ -1,8 +1,28 @@
 import { useOutletContext } from 'react-router-dom'
+import { useState, useRef, useEffect } from 'react'
 import styles from './style.module.css'
 
 export default function Modules() {
     const { data } = useOutletContext()
+    const [showTooltip, setShowTooltip] = useState(false)
+    const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 })
+    const helpButtonRef = useRef(null)
+    
+    const handleMouseEnter = () => {
+        if (helpButtonRef.current) {
+            const rect = helpButtonRef.current.getBoundingClientRect()
+            const tooltipWidth = 280
+            setTooltipPosition({
+                top: rect.top - 60,
+                left: rect.left + (rect.width / 2) - (tooltipWidth / 2)
+            })
+            setShowTooltip(true)
+        }
+    }
+    
+    const handleMouseLeave = () => {
+        setShowTooltip(false)
+    }
     
     if (!data || !data.treemap) {
         return (
@@ -85,18 +105,6 @@ export default function Modules() {
             {/* Data Table */}
             <div className={styles.tableContainer}>
                 <div className={styles.tableCard}>
-                    <div className={styles.tableHeader}>
-                        <h2 className={styles.tableTitle}>Module Details</h2>
-                        <div className={styles.tableActions}>
-                            <button className={styles.filterButton}>
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.414A1 1 0 013 6.707V4z" />
-                                </svg>
-                                Filter
-                            </button>
-                        </div>
-                    </div>
-
                     <div className={styles.table}>
                         <div className={styles.tableHead}>
                             <div className={styles.tableRow}>
@@ -132,6 +140,34 @@ export default function Modules() {
                                 </div>
                                 <div className={`${styles.tableCell} ${styles.tableHeadCell}`}>
                                     Quality Score
+                                    <div className={styles.helpContainer}>
+                                        <div 
+                                            className={styles.helpButton}
+                                            ref={helpButtonRef}
+                                            onMouseEnter={handleMouseEnter}
+                                            onMouseLeave={handleMouseLeave}
+                                        >
+                                            <svg fill="currentColor" viewBox="0 0 20 20">
+                                                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+                                            </svg>
+                                        </div>
+                                        {showTooltip && (
+                                            <div 
+                                                className={styles.helpTooltip}
+                                                style={{
+                                                    top: tooltipPosition.top,
+                                                    left: tooltipPosition.left,
+                                                    opacity: 1,
+                                                    visibility: 'visible'
+                                                }}
+                                            >
+                                                <div className={styles.tooltipContent}>
+                                                    <strong>Quality Score Formula:</strong><br/>
+                                                    100 - (Code Smells × 10 / Lines of Code) × 100
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         </div>

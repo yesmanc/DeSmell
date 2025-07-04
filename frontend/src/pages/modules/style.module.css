@@ -166,30 +166,65 @@
   gap: 0.75rem;
 }
 
-.filterButton {
+.helpContainer {
+  position: relative;
+  display: inline-block;
+  margin-left: 0.5rem;
+}
+
+.helpButton {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
   background-color: #f8fafc;
   color: #475569;
   border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  font-weight: 500;
+  border-radius: 50%;
   cursor: pointer;
   transition: all 0.2s ease-in-out;
 }
 
-.filterButton:hover {
-  background-color: #f1f5f9;
+.helpButton:hover {
+  background-color: #e2e8f0;
   border-color: #cbd5e1;
+  color: #0f172a;
 }
 
-.filterButton svg {
-  width: 16px;
-  height: 16px;
+.helpButton svg {
+  width: 12px;
+  height: 12px;
 }
+
+.helpTooltip {
+  position: fixed;
+  bottom: auto;
+  top: auto;
+  left: auto;
+  right: auto;
+  transform: none;
+  margin-bottom: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease-in-out;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.tooltipContent {
+  background: #ffffff;
+  color: rgb(22, 22, 22);
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-weight: 400;
+  font-size: smaller;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  position: relative;
+}
+
 
 /* Table styles */
 .table {
