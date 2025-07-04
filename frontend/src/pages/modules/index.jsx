@@ -6,6 +6,7 @@ export default function Modules() {
     const { data } = useOutletContext()
     const [showTooltip, setShowTooltip] = useState(false)
     const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 })
+    const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' })
     const helpButtonRef = useRef(null)
     
     const handleMouseEnter = () => {
@@ -24,6 +25,68 @@ export default function Modules() {
         setShowTooltip(false)
     }
     
+    const handleSort = (key) => {
+        let direction = 'asc'
+        if (sortConfig.key === key && sortConfig.direction === 'asc') {
+            direction = 'desc'
+        }
+        setSortConfig({ key, direction })
+    }
+    
+    const getSortedData = () => {
+        if (!data?.treemap || !sortConfig.key) {
+            return data?.treemap || []
+        }
+        
+        return [...data.treemap].sort((a, b) => {
+            let aValue, bValue
+            
+            switch (sortConfig.key) {
+                case 'fileName':
+                    aValue = a.name?.split('/').pop() || ''
+                    bValue = b.name?.split('/').pop() || ''
+                    break
+                case 'codeSmells':
+                    aValue = a.count || 0
+                    bValue = b.count || 0
+                    break
+                case 'classes':
+                    aValue = a.num_classes || 0
+                    bValue = b.num_classes || 0
+                    break
+                case 'functions':
+                    aValue = a.num_functions || 0
+                    bValue = b.num_functions || 0
+                    break
+                case 'lines':
+                    aValue = a.num_lines || 0
+                    bValue = b.num_lines || 0
+                    break
+                case 'qualityScore':
+                    const aScore = a.num_lines > 0 ? Math.max(0, 100 - Math.round((a.count*10 / a.num_lines) * 100)) : 100
+                    const bScore = b.num_lines > 0 ? Math.max(0, 100 - Math.round((b.count*10 / b.num_lines) * 100)) : 100
+                    aValue = aScore
+                    bValue = bScore
+                    break
+                default:
+                    return 0
+            }
+            
+            if (typeof aValue === 'string') {
+                aValue = aValue.toLowerCase()
+                bValue = bValue.toLowerCase()
+            }
+            
+            if (aValue < bValue) {
+                return sortConfig.direction === 'asc' ? -1 : 1
+            }
+            if (aValue > bValue) {
+                return sortConfig.direction === 'asc' ? 1 : -1
+            }
+            return 0
+        })
+    }
+    
     if (!data || !data.treemap) {
         return (
             <div className={styles.container}>
@@ -39,6 +102,8 @@ export default function Modules() {
     const totalCodeSmells = data.treemap.reduce((sum, module) => sum + module.count, 0)
     const totalLines = data.treemap.reduce((sum, module) => sum + module.num_lines, 0)
     const totalFunctions = data.treemap.reduce((sum, module) => sum + module.num_functions, 0)
+    
+    const sortedData = getSortedData()
 
     return (
         <div className={styles.container}>
@@ -108,38 +173,107 @@ export default function Modules() {
                     <div className={styles.table}>
                         <div className={styles.tableHead}>
                             <div className={styles.tableRow}>
-                                <div className={`${styles.tableCell} ${styles.tableHeadCell}`}>
+                                <div 
+                                    className={`${styles.tableCell} ${styles.tableHeadCell} ${styles.sortable}`}
+                                    onClick={() => handleSort('fileName')}
+                                >
                                     <span>File Name</span>
-                                    <svg className={styles.sortIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg 
+                                        className={`${styles.sortIcon} ${sortConfig.key === 'fileName' ? styles.sortIconActive : ''}`} 
+                                        fill="none" 
+                                        stroke="currentColor" 
+                                        viewBox="0 0 24 24"
+                                        style={{
+                                            transform: sortConfig.key === 'fileName' && sortConfig.direction === 'desc' ? 'rotate(180deg)' : 'none'
+                                        }}
+                                    >
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
                                     </svg>
                                 </div>
-                                <div className={`${styles.tableCell} ${styles.tableHeadCell}`}>
+                                <div 
+                                    className={`${styles.tableCell} ${styles.tableHeadCell} ${styles.sortable}`}
+                                    onClick={() => handleSort('codeSmells')}
+                                >
                                     <span>Code Smells</span>
-                                    <svg className={styles.sortIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg 
+                                        className={`${styles.sortIcon} ${sortConfig.key === 'codeSmells' ? styles.sortIconActive : ''}`} 
+                                        fill="none" 
+                                        stroke="currentColor" 
+                                        viewBox="0 0 24 24"
+                                        style={{
+                                            transform: sortConfig.key === 'codeSmells' && sortConfig.direction === 'desc' ? 'rotate(180deg)' : 'none'
+                                        }}
+                                    >
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
                                     </svg>
                                 </div>
-                                <div className={`${styles.tableCell} ${styles.tableHeadCell}`}>
+                                <div 
+                                    className={`${styles.tableCell} ${styles.tableHeadCell} ${styles.sortable}`}
+                                    onClick={() => handleSort('classes')}
+                                >
                                     <span>Classes</span>
-                                    <svg className={styles.sortIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg 
+                                        className={`${styles.sortIcon} ${sortConfig.key === 'classes' ? styles.sortIconActive : ''}`} 
+                                        fill="none" 
+                                        stroke="currentColor" 
+                                        viewBox="0 0 24 24"
+                                        style={{
+                                            transform: sortConfig.key === 'classes' && sortConfig.direction === 'desc' ? 'rotate(180deg)' : 'none'
+                                        }}
+                                    >
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
                                     </svg>
                                 </div>
-                                <div className={`${styles.tableCell} ${styles.tableHeadCell}`}>
+                                <div 
+                                    className={`${styles.tableCell} ${styles.tableHeadCell} ${styles.sortable}`}
+                                    onClick={() => handleSort('functions')}
+                                >
                                     <span>Functions</span>
-                                    <svg className={styles.sortIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg 
+                                        className={`${styles.sortIcon} ${sortConfig.key === 'functions' ? styles.sortIconActive : ''}`} 
+                                        fill="none" 
+                                        stroke="currentColor" 
+                                        viewBox="0 0 24 24"
+                                        style={{
+                                            transform: sortConfig.key === 'functions' && sortConfig.direction === 'desc' ? 'rotate(180deg)' : 'none'
+                                        }}
+                                    >
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
                                     </svg>
                                 </div>
-                                <div className={`${styles.tableCell} ${styles.tableHeadCell}`}>
+                                <div 
+                                    className={`${styles.tableCell} ${styles.tableHeadCell} ${styles.sortable}`}
+                                    onClick={() => handleSort('lines')}
+                                >
                                     <span>Lines</span>
-                                    <svg className={styles.sortIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg 
+                                        className={`${styles.sortIcon} ${sortConfig.key === 'lines' ? styles.sortIconActive : ''}`} 
+                                        fill="none" 
+                                        stroke="currentColor" 
+                                        viewBox="0 0 24 24"
+                                        style={{
+                                            transform: sortConfig.key === 'lines' && sortConfig.direction === 'desc' ? 'rotate(180deg)' : 'none'
+                                        }}
+                                    >
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
                                     </svg>
                                 </div>
-                                <div className={`${styles.tableCell} ${styles.tableHeadCell}`}>
+                                <div 
+                                    className={`${styles.tableCell} ${styles.tableHeadCell} ${styles.sortable}`}
+                                    onClick={() => handleSort('qualityScore')}
+                                >
                                     Quality Score
+                                    <svg 
+                                        className={`${styles.sortIcon} ${sortConfig.key === 'qualityScore' ? styles.sortIconActive : ''}`} 
+                                        fill="none" 
+                                        stroke="currentColor" 
+                                        viewBox="0 0 24 24"
+                                        style={{
+                                            transform: sortConfig.key === 'qualityScore' && sortConfig.direction === 'desc' ? 'rotate(180deg)' : 'none'
+                                        }}
+                                    >
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
+                                    </svg>
                                     <div className={styles.helpContainer}>
                                         <div 
                                             className={styles.helpButton}
@@ -180,7 +314,7 @@ export default function Modules() {
                         </div>
 
                         <div className={styles.tableBody}>
-                            {data.treemap.map((module, index) => {
+                            {sortedData.map((module, index) => {
                                 const { name, count, num_classes, num_functions, num_lines } = module
                                 const nameModule = name.split('/')
                                 const fileName = nameModule[nameModule.length - 1]
