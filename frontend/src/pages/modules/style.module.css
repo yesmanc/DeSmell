@@ -225,6 +225,36 @@
   position: relative;
 }
 
+.mathFormula {
+  font-family: "Computer Modern", "Latin Modern Math", "STIX Two Math", "TeX Gyre Termes Math", "DejaVu Math TeX Gyre", "Cambria Math", serif;
+  font-style: italic;
+  font-size: 0.9em;
+  letter-spacing: 0.02em;
+  margin-top: 0.25rem;
+  display: inline-block;
+}
+
+.fraction {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 0.2em;
+}
+
+.numerator {
+  display: block;
+  text-align: center;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 0.1em;
+  font-size: 0.85em;
+}
+
+.denominator {
+  display: block;
+  text-align: center;
+  padding-top: 0.1em;
+  font-size: 0.85em;
+}
+
 
 /* Table styles */
 .table {

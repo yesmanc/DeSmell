@@ -163,7 +163,14 @@ export default function Modules() {
                                             >
                                                 <div className={styles.tooltipContent}>
                                                     <strong>Quality Score Formula:</strong><br/>
-                                                    100 - (Code Smells × 10 / Lines of Code) × 100
+                                                    <span className={styles.mathFormula}>
+                                                        (1 − 
+                                                        <span className={styles.fraction}>
+                                                            <span className={styles.numerator}>Code Smells · 10</span>
+                                                            <span className={styles.denominator}>Lines of Code</span>
+                                                        </span>
+                                                        ) · 100
+                                                    </span>
                                                 </div>
                                             </div>
                                         )}
