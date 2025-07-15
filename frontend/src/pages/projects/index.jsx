@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './style.module.css';
 import github from '/github.svg'
-import { useFetch } from '../../components/hooks/useFetch'
+import { useFetch } from '../../hooks/useFetch'
 
 const VITE_API_URL = import.meta.env.VITE_API_URL
 
@@ -76,7 +76,7 @@ export default function Projects() {
               <div key={project['id']} className={styles.projectCard}>
                 <div className={styles.cardHeader}>
                   <div className={styles.projectIcon}>
-                    <img src={github} alt="GitHub" height={20} width={20}/>
+                    <img src={github} alt="GitHub" height={20} width={20} />
                   </div>
                   <div className={styles.cardActions}>
                     <button className={styles.actionButton}>
@@ -86,7 +86,7 @@ export default function Projects() {
                     </button>
                   </div>
                 </div>
-                
+
                 <div className={styles.cardContent}>
                   <h3 className={styles.projectName}>{project['name']}</h3>
                   <p className={styles.projectDescription}>
@@ -103,8 +103,8 @@ export default function Projects() {
                       {project['created_at'] ? new Date(project['created_at']).toLocaleDateString() : 'Recent'}
                     </span>
                   </div>
-                  <a 
-                    href={`/dashboard/${project['id']}`} 
+                  <a
+                    href={`/dashboard/${project['id']}`}
                     className={styles.viewButton}
                   >
                     View Project

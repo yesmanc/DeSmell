@@ -194,8 +194,8 @@
 
 .helpTooltip {
   position: fixed;
-  background-color: #1e293b;
-  color: white;
+  background-color: #ffffff;
+  color: rgb(0, 0, 0);
   padding: 0.75rem;
   border-radius: 0.5rem;
   font-size: 0.75rem;
@@ -207,16 +207,6 @@
   visibility: hidden;
   transition: opacity 0.2s ease, visibility 0.2s ease;
   pointer-events: none;
-}
-
-.helpTooltip::before {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  border: 6px solid transparent;
-  border-top-color: #1e293b;
 }
 
 .tooltipContent {
@@ -524,91 +514,4 @@
 .tableHeadCell:focus-visible {
   outline: 2px solid #3b82f6;
   outline-offset: 2px;
-}
-
-/* Help tooltip styles */
-.helpContainer {
-  position: relative;
-  display: inline-block;
-  margin-left: 0.25rem;
-}
-
-.helpButton {
-  width: 16px;
-  height: 16px;
-  color: #64748b;
-  cursor: help;
-  transition: color 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.helpButton:hover {
-  color: #3b82f6;
-}
-
-.helpButton svg {
-  width: 100%;
-  height: 100%;
-}
-
-.helpTooltip {
-  position: fixed;
-  background-color: #1e293b;
-  color: white;
-  padding: 0.75rem;
-  border-radius: 0.5rem;
-  font-size: 0.75rem;
-  line-height: 1.4;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  z-index: 1000;
-  max-width: 280px;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
-  pointer-events: none;
-}
-
-.helpTooltip::before {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  border: 6px solid transparent;
-  border-top-color: #1e293b;
-}
-
-.tooltipContent {
-  text-align: left;
-}
-
-.mathFormula {
-  font-family: 'Computer Modern', 'Times New Roman', serif;
-  font-style: italic;
-  font-size: 0.8rem;
-  white-space: nowrap;
-  margin-top: 0.25rem;
-  display: inline-block;
-}
-
-.fraction {
-  display: inline-block;
-  vertical-align: middle;
-  text-align: center;
-  margin: 0 0.1em;
-}
-
-.numerator {
-  display: block;
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 0.1em;
-  font-size: 0.9em;
-}
-
-.denominator {
-  display: block;
-  padding-top: 0.1em;
-  font-size: 0.9em;
 }

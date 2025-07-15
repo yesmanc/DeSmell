@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Outlet, NavLink, useParams } from 'react-router-dom'
 import styles from './style.module.css'
 import github from '/github.svg'
-import { useFetch } from '../../components/hooks/useFetch'
+import { useFetch } from '../../hooks/useFetch'
 
 const VITE_API_URL = import.meta.env.VITE_API_URL
 
