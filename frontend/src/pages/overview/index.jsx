@@ -7,64 +7,222 @@ export default function Overview() {
   const { data } = useOutletContext()
   const [isExpanded, setIsExpanded] = useState(false)
 
+  // Calculate summary metrics
+  const totalCodeSmells = data["code_smells"]?.reduce((sum, item) => sum + item.count, 0) || 0
+  const totalLines = data["raw"]?.[0] || 0
+  const totalClasses = data["raw"]?.[1] || 0
+  const totalFunctions = data["raw"]?.[2] || 0
+  
+  // Calculate advanced quality metrics
+  const qualityScore = totalLines > 0 ? Math.max(0, 100 - Math.round((totalCodeSmells / totalLines) * 1000)) : 100
+  const technicalDebtRatio = totalLines > 0 ? ((totalCodeSmells / totalLines) * 100).toFixed(2) : 0
+  const avgIssuesPerFunction = totalFunctions > 0 ? (totalCodeSmells / totalFunctions).toFixed(1) : 0
+  const codeComplexity = totalFunctions > 0 ? (totalLines / totalFunctions).toFixed(1) : 0
+
   return (
-    <section className={styles.overview}>
-      <div className={styles.block}>
-        <h3>SCORE</h3>
+    <div className={styles.container}>
+      {/* Header */}
+      <div className={styles.header}>
+        <h1 className={styles.title}>Project Overview</h1>
+        <p className={styles.description}>
+          Comprehensive analysis of code quality, structure, and metrics
+        </p>
       </div>
 
-      <div className={styles.leadboard}>
-        <h3>MOST RECURRENT CODE SMELLS</h3>
-        <ol>
-          {data["code_smells"].map(value => {
-            const { name, count } = value
-            return (
-              <li key={name}>
-                {name.replaceAll('-', ' ')} - {count}
-              </li>
-            )
-          })}
-        </ol>
+      {/* Summary Cards */}
+      <div className={styles.summaryGrid}>
+        <div className={styles.summaryCard}>
+          <div className={styles.cardIcon}>
+            <svg fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+            </svg>
+          </div>
+          <div className={styles.cardContent}>
+            <p className={styles.cardValue}>{qualityScore}%</p>
+            <p className={styles.cardLabel}>Quality Score</p>
+          </div>
+        </div>
+
+        <div className={styles.summaryCard}>
+          <div className={`${styles.cardIcon} ${styles.warningIcon}`}>
+            <svg fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+            </svg>
+          </div>
+          <div className={styles.cardContent}>
+            <p className={styles.cardValue}>{technicalDebtRatio}%</p>
+            <p className={styles.cardLabel}>Technical Debt</p>
+          </div>
+        </div>
+
+        <div className={styles.summaryCard}>
+          <div className={`${styles.cardIcon} ${styles.infoIcon}`}>
+            <svg fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+            </svg>
+          </div>
+          <div className={styles.cardContent}>
+            <p className={styles.cardValue}>{codeComplexity}</p>
+            <p className={styles.cardLabel}>Avg Lines/Function</p>
+          </div>
+        </div>
+
+        <div className={styles.summaryCard}>
+          <div className={`${styles.cardIcon} ${styles.successIcon}`}>
+            <svg fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div className={styles.cardContent}>
+            <p className={styles.cardValue}>{avgIssuesPerFunction}</p>
+            <p className={styles.cardLabel}>Issues/Function</p>
+          </div>
+        </div>
       </div>
 
-      <div className={styles.leadboard}>
-        <h3>MOST PROBLEMATIC MODULES</h3>
-        <ol>
-          {data["modules"].map(value => {
-            const { module, count } = value
-            let name_module = module.split('/')
-            return (
-              <li key={module}>
-                {name_module[name_module.length - 1]} - {count}
-              </li>
-            )
-          })}
-        </ol>
+      {/* Main Content Grid */}
+      <div className={styles.contentGrid}>
+        {/* Code Smells Card */}
+        <div className={styles.card}>
+          <div className={styles.cardHeader}>
+            <h3>Most Recurrent Code Smells</h3>
+            <div className={styles.badge}>Top Issues</div>
+          </div>
+          <div className={styles.cardBody}>
+            <div className={styles.listContainer}>
+              {data["code_smells"]?.slice(0, 5).map((value, index) => {
+                const { name, count } = value
+                return (
+                  <div key={name} className={styles.listItem}>
+                    <div className={styles.listRank}>{index + 1}</div>
+                    <div className={styles.listContent}>
+                      <p className={styles.listTitle}>{name.replaceAll('-', ' ')}</p>
+                      <p className={styles.listSubtitle}>{count} occurrences</p>
+                    </div>
+                    <div className={`${styles.listBadge} ${count > 10 ? styles.badgeHigh : count > 5 ? styles.badgeMedium : styles.badgeLow}`}>
+                      {count}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Problematic Modules Card */}
+        <div className={styles.card}>
+          <div className={styles.cardHeader}>
+            <h3>Most Problematic Modules</h3>
+            <div className={`${styles.badge} ${styles.badgeWarning}`}>Attention Needed</div>
+          </div>
+          <div className={styles.cardBody}>
+            <div className={styles.listContainer}>
+              {data["modules"]?.slice(0, 5).map((value, index) => {
+                const { module, count } = value
+                const fileName = module.split('/').pop()
+                return (
+                  <div key={module} className={styles.listItem}>
+                    <div className={styles.listRank}>{index + 1}</div>
+                    <div className={styles.listContent}>
+                      <p className={styles.listTitle}>{fileName}</p>
+                      <p className={styles.listSubtitle}>{module}</p>
+                    </div>
+                    <div className={`${styles.listBadge} ${count > 15 ? styles.badgeHigh : count > 8 ? styles.badgeMedium : styles.badgeLow}`}>
+                      {count}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Project Totals Card */}
+        <div className={styles.card}>
+          <div className={styles.cardHeader}>
+            <h3>Project Totals</h3>
+            <div className={`${styles.badge} ${styles.badgeInfo}`}>Raw Data</div>
+          </div>
+          <div className={styles.cardBody}>
+            <div className={styles.statsGrid}>
+              <div className={styles.statItem}>
+                <div className={styles.statIcon}>
+                  <svg fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div>
+                  <p className={styles.statValue}>{totalLines.toLocaleString()}</p>
+                  <p className={styles.statLabel}>Total Lines</p>
+                </div>
+              </div>
+              <div className={styles.statItem}>
+                <div className={styles.statIcon}>
+                  <svg fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div>
+                  <p className={styles.statValue}>{totalCodeSmells}</p>
+                  <p className={styles.statLabel}>Total Issues</p>
+                </div>
+              </div>
+              <div className={styles.statItem}>
+                <div className={styles.statIcon}>
+                  <svg fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div>
+                  <p className={styles.statValue}>{totalFunctions}</p>
+                  <p className={styles.statLabel}>Total Functions</p>
+                </div>
+              </div>
+              <div className={styles.statItem}>
+                <div className={styles.statIcon}>
+                  <svg fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div>
+                  <p className={styles.statValue}>{totalClasses}</p>
+                  <p className={styles.statLabel}>Total Classes</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className={styles.block}>
-        <h3>DUPLICATED CODE</h3>
+      {/* Treemap Section */}
+      <div className={styles.treemapSection}>
+        <div className={`${styles.card} ${styles.treemapCard} ${isExpanded ? styles.expanded : ''}`}>
+          <div className={styles.cardHeader}>
+            <h3>Code Structure Visualization</h3>
+            <button 
+              className={styles.expandButton}
+              onClick={() => setIsExpanded(!isExpanded)}
+              aria-label={isExpanded ? "Collapse treemap" : "Expand treemap"}
+            >
+              {isExpanded ? (
+                <svg fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              ) : (
+                <svg fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M3 4a1 1 0 011-1h4a1 1 0 010 2H6.414l2.293 2.293a1 1 0 01-1.414 1.414L5 6.414V8a1 1 0 01-2 0V4zm9 1a1 1 0 010-2h4a1 1 0 011 1v4a1 1 0 01-2 0V6.414l-2.293 2.293a1 1 0 11-1.414-1.414L13.586 5H12zm-9 7a1 1 0 012 0v1.586l2.293-2.293a1 1 0 111.414 1.414L6.414 15H8a1 1 0 010 2H4a1 1 0 01-1-1v-4zm13-1a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 010-2h1.586l-2.293-2.293a1 1 0 111.414-1.414L15 13.586V12a1 1 0 011-1z" clipRule="evenodd" />
+                </svg>
+              )}
+            </button>
+          </div>
+          <div className={styles.cardBody}>
+            <Treemap 
+              data={data["treemap"]} 
+              showColorbar={true}
+            />
+          </div>
+        </div>
       </div>
-
-      <div className={styles.leadboard}>
-        <h3>SIZE MEASURES</h3>
-        <ol>
-          <li key='1'>Number of lines - {data["raw"][0]}</li>
-          <li key='2'>Number of classes - {data["raw"][1]}</li>
-          <li key='3'>Number of functions - {data["raw"][2]}</li>
-        </ol>
-      </div>
-
-      <div
-        className={`${styles.block} ${isExpanded ? styles.expanded : ''}`}
-        onClick={() => setIsExpanded(!isExpanded)}
-      >
-        <h3>TREEMAP</h3>
-        <Treemap 
-          data={data["treemap"]} 
-          showColorbar={true}
-        />
-      </div>
-    </section>
+    </div>
   );
 }

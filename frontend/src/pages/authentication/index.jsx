@@ -18,39 +18,39 @@ export default function Login() {
             Enter your credentials to access your account
           </p>
         </div>
-        
+
         <form action={action} className={styles.form}>
           <div className={styles.inputGroup}>
             <label htmlFor="username" className={styles.label}>
               Username
             </label>
-            <input 
-              type="text" 
-              id="username" 
-              name="username" 
-              required 
+            <input
+              type="text"
+              id="username"
+              name="username"
+              required
               className={styles.input}
               placeholder="Enter your username"
             />
           </div>
-          
+
           <div className={styles.inputGroup}>
             <label htmlFor="password" className={styles.label}>
               Password
             </label>
-            <input 
-              type="password" 
-              id="password" 
-              name="password" 
-              required 
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
               className={styles.input}
               placeholder="Enter your password"
             />
           </div>
-          
-          <button 
-            className={`${styles.button} ${isPending ? styles.buttonDisabled : ''}`} 
-            type="submit" 
+
+          <button
+            className={`${styles.button} ${isPending ? styles.buttonDisabled : ''}`}
+            type="submit"
             disabled={isPending}
           >
             {isPending ? (

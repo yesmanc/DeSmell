@@ -6,8 +6,8 @@ export default function Treemap({
   className = '', 
   showColorbar = true,
   colorScale = [
-    [0, 'rgb(12, 123, 220)'], // Blue for good (low code smell density)
-    [1, 'rgb(255, 194, 10)']  // Yellow for bad (high code smell density)
+    [0, 'rgb(0, 90, 181)'], // Blue for good (low code smell density)
+    [1, 'rgb(220, 50, 32)']  // Yellow for bad (high code smell density)
   ]
 }) {
   if (!data || !Array.isArray(data) || data.length === 0) {
