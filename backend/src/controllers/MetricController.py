@@ -1,12 +1,8 @@
 from flask import request
 
-from src.middlewares.AuthMiddleware import AuthMiddleware
-
 from src.services.ProjectService import ProjectService
 from src.services.UserService import UserService
 from src.services.MetricService import MetricService
-
-auth_middleware = AuthMiddleware()
 
 class MetricController:
     def __init__(self):
@@ -14,17 +10,14 @@ class MetricController:
         self.metricsService = MetricService()
         self.projectService = ProjectService()
 
-    @auth_middleware
-    def get_infos(self, id, payload):
-        result = self.projectService.get_project_by_id(id)
+    def get_infos(self, project_id):
+        result = self.projectService.get_project_by_id(project_id)
         if not result:
             return {"message": "could not find project", "success": False}, 500
 
         return {'project-name': result['name'], 'message': 'ok'}, 200
 
-    @auth_middleware
-    def get_data(self, id, payload):
-        project_id = id 
+    def get_data(self, project_id):
         print(f"I will run in this project: {project_id}")
 
         result = self.projectService.get_project_by_id(project_id)

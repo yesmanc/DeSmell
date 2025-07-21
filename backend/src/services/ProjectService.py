@@ -14,9 +14,9 @@ class ProjectService:
         client = MongoClient(self.MONGO_URL)
         return client[self.MONGO_DB][collection_name]
 
-    def get_projects(self, payload):
+    def get_projects(self, user_id):
         cursor = self.collection.find({
-            'user_id': payload['user_id'],
+            'user_id': user_id,
         })
 
         projects = []
@@ -87,6 +87,17 @@ class ProjectService:
                 {'active': 1}
             )
             return result['active'] if result else False
+        except Exception as e:
+            print(f'Error type: {type(e).__name__}')
+            print(f'Error: {e}')
+            return False
+
+    def is_project_owned_by_user(self, project_id, user_id):
+        try:
+            result = self.collection.find_one(
+                {'_id': ObjectId(project_id), 'user_id': user_id}
+            )
+            return result is not None
         except Exception as e:
             print(f'Error type: {type(e).__name__}')
             print(f'Error: {e}')
