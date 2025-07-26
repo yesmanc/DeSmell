@@ -92,7 +92,7 @@ class MetricService:
         collection = self._get_mongo_collection(collection_name)
         collection.insert_many(document)
 
-    def calculate_most_common_antipatterns(self, n=5):
+    def calculate_most_common_antipatterns(self):
         pipeline = [
             {"$match": {
                 "project_id": self.project_id,
@@ -108,7 +108,6 @@ class MetricService:
             {"$sort": {
                 "count": -1
             }},
-            {"$limit": n},
             {"$project": {
                 "_id": 0,
                 "name": "$_id.symbol",
@@ -120,7 +119,7 @@ class MetricService:
 
         return list(cursor)
 
-    def calculate_most_problematic_modules(self, n=5):
+    def calculate_most_problematic_modules(self):
         pipeline = [
             {"$match": {
                 "project_id": self.project_id,
@@ -136,7 +135,6 @@ class MetricService:
             {"$sort": {
                 "count": -1
             }},
-            {"$limit": n},
             {"$project": {
                 "_id": 0,
                 "module": "$_id.path",
@@ -227,3 +225,52 @@ class MetricService:
         collection = self._get_mongo_collection('raw_metrics')
         cursor = collection.aggregate(pipeline)
         return list(cursor)
+    
+    def get_ocurrences_by_code_smell(self, project_id, code_smell):
+        print(f"Getting occurrences for code smell: {code_smell} in project: {project_id}")
+
+
+        pipeline = [
+            {"$match": {
+                "project_id": project_id,
+                "symbol": code_smell
+            }},
+            {"$project": {
+            "_id": 0,
+            "project_id": 1,
+            "symbol": 1,
+            "path": 1,
+            "line": 1,
+            "column": 1,
+            "message": 1,
+            "type": 1
+            }}
+        ]
+
+        cursor = self.collection.aggregate(pipeline)
+        result = list(cursor)
+        return result
+
+    def get_ocurrences_by_module(self, project_id, module):
+        print(f"Getting occurrences for module: {module} in project: {project_id}")
+
+        pipeline = [
+            {"$match": {
+                "project_id": project_id,
+                "path": module
+            }},
+            {"$project": {
+                "_id": 0,
+                "project_id": 1,
+                "symbol": 1,
+                "path": 1,
+                "line": 1,
+                "column": 1,
+                "message": 1,
+                "type": 1
+            }}
+        ]
+
+        cursor = self.collection.aggregate(pipeline)
+        result = list(cursor)
+        return result

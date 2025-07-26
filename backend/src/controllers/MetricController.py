@@ -44,3 +44,23 @@ class MetricController:
             'treemap': treemap_data,
             'message': 'ok'
         }, 200
+
+    def get_ocurrences_by_code_smell(self, project_id, code_smell):
+        if not code_smell:
+            return {"message": "code smell is required", "success": False}, 400
+
+        result = self.metricsService.get_ocurrences_by_code_smell(project_id, code_smell)
+        if not result:
+            return {"message": "could not find code smell", "success": False}, 500
+
+        return {'code_smell': code_smell, 'ocurrences': result, 'message': 'ok'}, 200
+
+    def get_ocurrences_by_module(self, project_id, module):
+        if not module:
+            return {"message": "module is required", "success": False}, 400
+
+        result = self.metricsService.get_ocurrences_by_module(project_id, module)
+        if not result:
+            return {"message": "could not find module", "success": False}, 500
+
+        return {'module': module, 'ocurrences': result, 'message': 'ok'}, 200

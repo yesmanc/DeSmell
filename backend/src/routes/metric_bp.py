@@ -20,3 +20,15 @@ def get_infos(project_id):
 @can_access_project
 def get_data(project_id):
     return metricController.get_data(project_id)
+
+@metric_bp.route("/get-ocurrences-by-code-smell/<project_id>/<code_smell>", methods=['GET'])
+@token_required
+@can_access_project
+def get_ocurrences_by_code_smell(project_id, code_smell):
+    return metricController.get_ocurrences_by_code_smell(project_id, code_smell)
+
+@metric_bp.route("/get-ocurrences-by-module/<project_id>/<path:module>", methods=['GET'])
+@token_required
+@can_access_project
+def get_ocurrences_by_module(project_id, module):
+    return metricController.get_ocurrences_by_module(project_id, module)
