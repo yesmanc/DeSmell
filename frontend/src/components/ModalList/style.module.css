@@ -1,0 +1,114 @@
+.modalList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+}
+
+.modalListItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background-color: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.modalListItem:hover {
+  background-color: white;
+  border-color: #e2e8f0;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.modalListRank {
+  width: 24px;
+  height: 24px;
+  background-color: #e2e8f0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.modalListContent {
+  flex: 1;
+}
+
+.modalListTitle {
+  font-weight: 500;
+  color: #0f172a;
+  margin: 0 0 0.125rem 0;
+  font-size: 0.875rem;
+  text-transform: capitalize;
+}
+
+.modalListSubtitle {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.modalListBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  min-width: 32px;
+}
+
+.badgeHigh {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+.badgeMedium {
+  background-color: #fef3c7;
+  color: #d97706;
+}
+
+.badgeLow {
+  background-color: #dcfce7;
+  color: #16a34a;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .modalList {
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+  
+  .modalListItem {
+    padding: 0.5rem;
+    gap: 0.5rem;
+  }
+  
+  .modalListRank {
+    width: 20px;
+    height: 20px;
+    font-size: 0.6875rem;
+  }
+  
+  .modalListTitle {
+    font-size: 0.8125rem;
+  }
+  
+  .modalListSubtitle {
+    font-size: 0.6875rem;
+  }
+  
+  .modalListBadge {
+    font-size: 0.6875rem;
+    padding: 0.1875rem 0.375rem;
+    min-width: 28px;
+  }
+}

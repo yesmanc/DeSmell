@@ -2,10 +2,13 @@ import { useState } from 'react'
 import styles from './style.module.css'
 import { useOutletContext } from 'react-router-dom'
 import Treemap from '../../components/Treemap'
+import Modal from '../../components/Modal'
+import ModalList from '../../components/ModalList'
 
 export default function Overview() {
   const { data } = useOutletContext()
   const [isExpanded, setIsExpanded] = useState(false)
+  const [modalState, setModalState] = useState({ isOpen: false, type: null, title: '', data: [] })
 
   // Calculate summary metrics
   const totalCodeSmells = data["code_smells"]?.reduce((sum, item) => sum + item.count, 0) || 0
@@ -18,6 +21,23 @@ export default function Overview() {
   const technicalDebtRatio = totalLines > 0 ? ((totalCodeSmells / totalLines) * 100).toFixed(2) : 0
   const avgIssuesPerFunction = totalFunctions > 0 ? (totalCodeSmells / totalFunctions).toFixed(1) : 0
   const codeComplexity = totalFunctions > 0 ? (totalLines / totalFunctions).toFixed(1) : 0
+
+  // Modal handlers
+  const openModal = (type, title, modalData) => {
+    setModalState({ isOpen: true, type, title, data: modalData })
+  }
+
+  const closeModal = () => {
+    setModalState({ isOpen: false, type: null, title: '', data: [] })
+  }
+
+  const handleCodeSmellsClick = () => {
+    openModal('codeSmells', 'All Code Smells', data["code_smells"] || [])
+  }
+
+  const handleModulesClick = () => {
+    openModal('modules', 'All Problematic Modules', data["modules"] || [])
+  }
 
   return (
     <div className={styles.container}>
@@ -83,7 +103,7 @@ export default function Overview() {
       {/* Main Content Grid */}
       <div className={styles.contentGrid}>
         {/* Code Smells Card */}
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.clickableCard}`} onClick={handleCodeSmellsClick}>
           <div className={styles.cardHeader}>
             <h3>Most Recurrent Code Smells</h3>
             <div className={styles.badge}>Top Issues</div>
@@ -110,7 +130,7 @@ export default function Overview() {
         </div>
 
         {/* Problematic Modules Card */}
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.clickableCard}`} onClick={handleModulesClick}>
           <div className={styles.cardHeader}>
             <h3>Most Problematic Modules</h3>
             <div className={`${styles.badge} ${styles.badgeWarning}`}>Attention Needed</div>
@@ -223,6 +243,15 @@ export default function Overview() {
           </div>
         </div>
       </div>
+
+      {/* Modal */}
+      <Modal 
+        isOpen={modalState.isOpen} 
+        onClose={closeModal} 
+        title={modalState.title}
+      >
+        <ModalList items={modalState.data} type={modalState.type} />
+      </Modal>
     </div>
   );
 }
