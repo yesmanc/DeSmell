@@ -22,6 +22,32 @@
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
 }
 
+.modalListItem.clickable {
+  cursor: pointer;
+}
+
+.modalListItem.clickable:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.15);
+}
+
+.modalListItem.clickable:active {
+  transform: translateY(0);
+}
+
+.modalListItem.clickable::after {
+  content: '→';
+  color: #94a3b8;
+  font-weight: bold;
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.modalListItem.clickable:hover::after {
+  opacity: 1;
+}
+
 .modalListRank {
   width: 24px;
   height: 24px;

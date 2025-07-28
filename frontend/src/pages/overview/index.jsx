@@ -4,11 +4,18 @@ import { useOutletContext } from 'react-router-dom'
 import Treemap from '../../components/Treemap'
 import Modal from '../../components/Modal'
 import ModalList from '../../components/ModalList'
+import OccurrencesList from '../../components/OccurrencesList'
 
 export default function Overview() {
   const { data } = useOutletContext()
   const [isExpanded, setIsExpanded] = useState(false)
   const [modalState, setModalState] = useState({ isOpen: false, type: null, title: '', data: [] })
+  const [occurrencesState, setOccurrencesState] = useState({ 
+    isOpen: false, 
+    type: null, 
+    identifier: null, 
+    title: '' 
+  })
 
   // Calculate summary metrics
   const totalCodeSmells = data["code_smells"]?.reduce((sum, item) => sum + item.count, 0) || 0
@@ -32,11 +39,31 @@ export default function Overview() {
   }
 
   const handleCodeSmellsClick = () => {
-    openModal('codeSmells', 'All Code Smells', data["code_smells"] || [])
+    openModal('codeSmells', 'All Code Smells - Click to view occurrences', data["code_smells"] || [])
   }
 
   const handleModulesClick = () => {
-    openModal('modules', 'All Problematic Modules', data["modules"] || [])
+    openModal('modules', 'All Problematic Modules - Click to view occurrences', data["modules"] || [])
+  }
+
+  // Occurrences handlers
+  const handleItemClick = (identifier, title) => {
+    closeModal()
+    setOccurrencesState({
+      isOpen: true,
+      type: modalState.type,
+      identifier,
+      title
+    })
+  }
+
+  const closeOccurrences = () => {
+    setOccurrencesState({
+      isOpen: false,
+      type: null,
+      identifier: null,
+      title: ''
+    })
   }
 
   return (
@@ -250,7 +277,24 @@ export default function Overview() {
         onClose={closeModal} 
         title={modalState.title}
       >
-        <ModalList items={modalState.data} type={modalState.type} />
+        <ModalList 
+          items={modalState.data} 
+          type={modalState.type} 
+          onItemClick={handleItemClick}
+        />
+      </Modal>
+
+      {/* Occurrences Modal */}
+      <Modal 
+        isOpen={occurrencesState.isOpen} 
+        onClose={closeOccurrences} 
+        title={`Occurrences: ${occurrencesState.title}`}
+      >
+        <OccurrencesList 
+          type={occurrencesState.type}
+          identifier={occurrencesState.identifier}
+          title={occurrencesState.title}
+        />
       </Modal>
     </div>
   );

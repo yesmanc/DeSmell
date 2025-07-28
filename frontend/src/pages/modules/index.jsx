@@ -1,12 +1,20 @@
 import { useOutletContext } from 'react-router-dom'
 import { useState, useRef, useEffect } from 'react'
 import styles from './style.module.css'
+import Modal from '../../components/Modal'
+import OccurrencesList from '../../components/OccurrencesList'
 
 export default function Modules() {
     const { data } = useOutletContext()
     const [showTooltip, setShowTooltip] = useState(false)
     const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 })
     const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' })
+    const [occurrencesState, setOccurrencesState] = useState({ 
+        isOpen: false, 
+        type: null, 
+        identifier: null, 
+        title: '' 
+    })
     const helpButtonRef = useRef(null)
     
     const handleMouseEnter = () => {
@@ -23,6 +31,24 @@ export default function Modules() {
     
     const handleMouseLeave = () => {
         setShowTooltip(false)
+    }
+
+    const handleModuleClick = (modulePath, fileName) => {
+        setOccurrencesState({
+            isOpen: true,
+            type: 'modules',
+            identifier: modulePath,
+            title: fileName
+        })
+    }
+
+    const closeOccurrences = () => {
+        setOccurrencesState({
+            isOpen: false,
+            type: null,
+            identifier: null,
+            title: ''
+        })
     }
     
     const handleSort = (key) => {
@@ -386,7 +412,11 @@ export default function Modules() {
                                 const qualityScore = num_lines > 0 ? Math.max(0, 100 - Math.round((count*10 / num_lines) * 100)) : 100
                                 
                                 return (
-                                    <div key={name} className={`${styles.tableRow} ${styles.dataRow}`}>
+                                    <div 
+                                        key={name} 
+                                        className={`${styles.tableRow} ${styles.dataRow} ${count > 0 ? styles.clickableRow : styles.disabledRow}`}
+                                        onClick={count > 0 ? () => handleModuleClick(name, fileName) : undefined}
+                                    >
                                         <div className={styles.tableCell}>
                                             <div className={styles.fileInfo}>
                                                 {/* <div className={styles.fileIcon}>
@@ -428,6 +458,19 @@ export default function Modules() {
                     </div>
                 </div>
             </div>
+
+            {/* Occurrences Modal */}
+            <Modal 
+                isOpen={occurrencesState.isOpen} 
+                onClose={closeOccurrences} 
+                title={`Occurrences in: ${occurrencesState.title}`}
+            >
+                <OccurrencesList 
+                    type={occurrencesState.type}
+                    identifier={occurrencesState.identifier}
+                    title={occurrencesState.title}
+                />
+            </Modal>
         </div>
     )
 }
