@@ -1,6 +1,7 @@
 from flask import Blueprint
 from src.controllers.ProjectController import ProjectController 
 from src.middlewares.AuthMiddleware import AuthMiddleware
+from flask import request
 
 token_required = AuthMiddleware()
 projectController = ProjectController()
@@ -21,3 +22,12 @@ def clone_repo():
 @token_required
 def select_folder():
     return projectController.select_folder()
+
+@project_bp.route("/<project_id>/file", methods=["GET"])
+@token_required
+def get_file_content(project_id):
+    file_path = request.args.get('path')
+    if not file_path:
+        return {"message": "Missing 'path' query parameter", "success": False}, 400
+    
+    return projectController.get_file_content(project_id, file_path)

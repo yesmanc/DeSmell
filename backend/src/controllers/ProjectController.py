@@ -38,3 +38,46 @@ class ProjectController:
             return {"message": "could not select folder", "success": False}, 500
 
         return {'message': 'ok'}, 200
+
+    def get_file_content(self, project_id, file_path):
+        """
+        Get the content of a file from a project's repository.
+        """
+        try:
+            # Get project information
+            project = self.projectService.get_project_by_id(project_id)
+            if not project:
+                return {"message": "Project not found", "success": False}, 404
+            
+            # Check if user owns this project
+            if not self.projectService.is_project_owned_by_user(project_id, g.user_id):
+                return {"message": "Unauthorized access to project", "success": False}, 403
+            
+            # Get file content from the cloned repository
+            folder_name = project['path']
+            
+            # If the project has a target_folder, we need to adjust the file path
+            if 'target_folder' in project and project['target_folder']:
+                target_folder = project['target_folder']
+                
+                # If the file_path starts with the target_folder, it's already correct
+                # If not, we need to prepend the target_folder
+                if not file_path.startswith(target_folder + '/'):
+                    # Remove the target_folder from the beginning of file_path if it exists
+                    if file_path.startswith(target_folder):
+                        file_path = file_path[len(target_folder):].lstrip('/')
+                    # Don't prepend target_folder since the path already includes it
+            
+            content = self.gitService.get_file_content(folder_name, file_path)
+            
+            return content, 200, {'Content-Type': 'text/plain; charset=utf-8'}
+            
+        except FileNotFoundError as e:
+            return {"message": str(e), "success": False}, 404
+        except PermissionError as e:
+            return {"message": str(e), "success": False}, 403
+        except Exception as e:
+            print(f"Error getting file content: {e}")
+            import traceback
+            traceback.print_exc()
+            return {"message": "Internal server error", "success": False}, 500
