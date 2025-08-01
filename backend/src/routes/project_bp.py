@@ -31,3 +31,8 @@ def get_file_content(project_id):
         return {"message": "Missing 'path' query parameter", "success": False}, 400
     
     return projectController.get_file_content(project_id, file_path)
+
+@project_bp.route("/<project_id>", methods=["DELETE"])
+@token_required
+def delete_project(project_id):
+    return projectController.delete_project(project_id)

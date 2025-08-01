@@ -81,3 +81,38 @@ class ProjectController:
             import traceback
             traceback.print_exc()
             return {"message": "Internal server error", "success": False}, 500
+
+    def delete_project(self, project_id):
+        """
+        Delete a project and its associated cloned repository.
+        """
+        try:
+            # Delete the project from database and get project data
+            project = self.projectService.delete_project(project_id, g.user_id)
+            
+            if not project:
+                return {"message": "Project not found or unauthorized", "success": False}, 404
+            
+            # Clean up the cloned repository folder
+            folder_name = project['path']
+            cleanup_success = self.gitService.delete_repository_folder(folder_name)
+            
+            if not cleanup_success:
+                print(f"Warning: Failed to clean up repository folder for project {project_id}")
+                # Don't fail the request if cleanup fails, project is already deleted from DB
+            
+            return {
+                "message": "Project deleted successfully", 
+                "success": True,
+                "deletedProject": {
+                    "id": str(project['_id']),
+                    "name": project.get('name', 'Unknown'),
+                    "cleanupSuccess": cleanup_success
+                }
+            }, 200
+            
+        except Exception as e:
+            print(f"Error deleting project: {e}")
+            import traceback
+            traceback.print_exc()
+            return {"message": "Internal server error", "success": False}, 500

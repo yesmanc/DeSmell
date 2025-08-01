@@ -94,3 +94,29 @@ class GitService:
             # Handle binary files or files with different encoding
             with open(full_path, 'r', encoding='latin-1') as file:
                 return file.read()
+
+    def delete_repository_folder(self, folder_name):
+        """
+        Delete a cloned repository folder.
+        
+        Args:
+            folder_name (str): The folder name to delete
+            
+        Returns:
+            bool: True if deletion was successful, False otherwise
+        """
+        try:
+            import shutil
+            full_path = os.path.join(self.CLONE_DIRECTORY, folder_name)
+            
+            if os.path.exists(full_path):
+                shutil.rmtree(full_path)
+                print(f"Successfully deleted repository folder: {full_path}")
+                return True
+            else:
+                print(f"Repository folder does not exist: {full_path}")
+                return False
+                
+        except Exception as e:
+            print(f"Error deleting repository folder {folder_name}: {e}")
+            return False
