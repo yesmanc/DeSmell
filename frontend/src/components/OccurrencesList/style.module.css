@@ -84,6 +84,17 @@
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
 }
 
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover {
+  background-color: #f0f8ff;
+  border-color: #3b82f6;
+  box-shadow: 0 2px 8px 0 rgba(59, 130, 246, 0.15);
+  transform: translateY(-1px);
+}
+
 .occurrenceHeader {
   display: flex;
   justify-content: space-between;

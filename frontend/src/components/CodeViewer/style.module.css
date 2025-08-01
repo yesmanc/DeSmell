@@ -1,0 +1,126 @@
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(2px);
+}
+
+.modalContent {
+  background-color: #1e1e1e;
+  color: #f0f0f0;
+  border-radius: 8px;
+  width: 85vw;
+  height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  border: 1px solid #3c3c3c;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background-color: #2d2d30;
+  border-bottom: 1px solid #3c3c3c;
+  min-height: 48px;
+}
+
+.fileInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filePath {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: #cccccc;
+}
+
+.lineInfo {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 12px;
+  color: #999999;
+}
+
+.closeButton {
+  background: none;
+  border: none;
+  color: #cccccc;
+  font-size: 24px;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.closeButton:hover {
+  background-color: #3c3c3c;
+  color: #ffffff;
+}
+
+.editorContainer {
+  flex-grow: 1;
+  position: relative;
+}
+
+/* Global styles for Monaco Editor highlighting */
+:global(.highlighted-line) {
+  background-color: rgba(255, 255, 0, 0.15) !important;
+  border-left: 3px solid #ffff00 !important;
+}
+
+:global(.highlighted-line-glyph) {
+  background-color: #ffff00 !important;
+  width: 6px !important;
+}
+
+:global(.highlighted-line-margin) {
+  background-color: rgba(255, 255, 0, 0.1) !important;
+}
+
+:global(.highlighted-column) {
+  background-color: rgba(255, 0, 0, 0.3) !important;
+  border: 1px solid #ff0000 !important;
+}
+
+:global(.highlighted-column-inline) {
+  background-color: rgba(255, 0, 0, 0.4) !important;
+  color: #ffffff !important;
+  font-weight: bold !important;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .modalContent {
+    width: 95vw;
+    height: 90vh;
+  }
+  
+  .header {
+    padding: 8px 12px;
+  }
+  
+  .filePath {
+    font-size: 12px;
+  }
+  
+  .lineInfo {
+    font-size: 10px;
+  }
+}
