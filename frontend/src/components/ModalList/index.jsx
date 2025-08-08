@@ -24,7 +24,6 @@ export default function ModalList({ items, type, onItemClick }) {
               <div className={styles.modalListRank}>{index + 1}</div>
               <div className={styles.modalListContent}>
                 <p className={styles.modalListTitle}>{name.replaceAll('-', ' ')}</p>
-                <p className={styles.modalListSubtitle}>{count} occurrences</p>
               </div>
               <div className={`${styles.modalListBadge} ${getBadgeClass(count, type)}`}>
                 {count}

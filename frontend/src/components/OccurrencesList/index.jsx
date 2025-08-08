@@ -153,15 +153,7 @@ export default function OccurrencesList({ type, identifier, title }) {
                   </span>
                 </div>
               )}
-              
-              {occurrence.type && (
-                <div className={styles.issueType}>
-                  <span className={styles.typeLabel}>Type:</span> 
-                  <span className={`${styles.typeBadge} ${occurrence.type.toLowerCase()}`}>
-                    {occurrence.type}
-                  </span>
-                </div>
-              )}
+       
             </div>
           ))}
         </div>

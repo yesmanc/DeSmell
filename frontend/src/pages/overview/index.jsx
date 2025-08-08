@@ -22,12 +22,35 @@ export default function Overview() {
   const totalLines = data["raw"]?.[0] || 0
   const totalClasses = data["raw"]?.[1] || 0
   const totalFunctions = data["raw"]?.[2] || 0
-  
-  // Calculate advanced quality metrics
-  const qualityScore = totalLines > 0 ? Math.max(0, 100 - Math.round((totalCodeSmells / totalLines) * 1000)) : 100
-  const technicalDebtRatio = totalLines > 0 ? ((totalCodeSmells / totalLines) * 100).toFixed(2) : 0
-  const avgIssuesPerFunction = totalFunctions > 0 ? (totalCodeSmells / totalFunctions).toFixed(1) : 0
-  const codeComplexity = totalFunctions > 0 ? (totalLines / totalFunctions).toFixed(1) : 0
+
+  console.log(`Total Code Smells: ${totalCodeSmells}, Total Lines: ${totalLines}, Total Classes: ${totalClasses}, Total Functions: ${totalFunctions}`)
+
+  // Calculate quality metrics
+  const calculateQualityScore = () => {
+    if (totalLines === 0) return 1;
+    
+    const issuesDensity = (totalCodeSmells / totalLines) * 100;
+
+    const avgLinesPerClass = totalClasses > 0 ? totalLines / totalClasses : 0;
+
+    const avgLinesPerFunction = totalFunctions > 0 ? totalLines / totalFunctions : 0;
+
+
+    const issuesScore = Math.exp(-0.01 * issuesDensity); 
+    const classSizeScore = Math.exp(-0.005 * avgLinesPerClass);
+    const functionSizeScore = Math.exp(-0.003 * avgLinesPerFunction); 
+    
+    return (
+      issuesScore * 0.6 +
+      classSizeScore * 0.25 +
+      functionSizeScore * 0.15
+    );
+  };
+
+  const qualityScore = Math.round(calculateQualityScore() * 100);
+  const avgLinesPerFunction = totalFunctions > 0 ? (totalLines / totalFunctions).toFixed(0) : 0;
+  const avgLinesPerClass = totalClasses > 0 ? (totalLines / totalClasses).toFixed(0) : 0;
+  const duplicatedCodePercentage = 0; // Placeholder - you'll need to add this data from backend
 
   // Modal handlers
   const openModal = (type, title, modalData) => {
@@ -97,8 +120,8 @@ export default function Overview() {
             </svg>
           </div>
           <div className={styles.cardContent}>
-            <p className={styles.cardValue}>{technicalDebtRatio}%</p>
-            <p className={styles.cardLabel}>Technical Debt</p>
+            <p className={styles.cardValue}>{duplicatedCodePercentage}%</p>
+            <p className={styles.cardLabel}>Duplicated Code</p>
           </div>
         </div>
 
@@ -109,7 +132,7 @@ export default function Overview() {
             </svg>
           </div>
           <div className={styles.cardContent}>
-            <p className={styles.cardValue}>{codeComplexity}</p>
+            <p className={styles.cardValue}>{avgLinesPerFunction}</p>
             <p className={styles.cardLabel}>Avg Lines/Function</p>
           </div>
         </div>
@@ -121,8 +144,8 @@ export default function Overview() {
             </svg>
           </div>
           <div className={styles.cardContent}>
-            <p className={styles.cardValue}>{avgIssuesPerFunction}</p>
-            <p className={styles.cardLabel}>Issues/Function</p>
+            <p className={styles.cardValue}>{avgLinesPerClass}</p>
+            <p className={styles.cardLabel}>Avg Lines/Class</p>
           </div>
         </div>
       </div>
@@ -133,7 +156,6 @@ export default function Overview() {
         <div className={`${styles.card} ${styles.clickableCard}`} onClick={handleCodeSmellsClick}>
           <div className={styles.cardHeader}>
             <h3>Most Recurrent Code Smells</h3>
-            <div className={styles.badge}>Top Issues</div>
           </div>
           <div className={styles.cardBody}>
             <div className={styles.listContainer}>
@@ -144,7 +166,6 @@ export default function Overview() {
                     <div className={styles.listRank}>{index + 1}</div>
                     <div className={styles.listContent}>
                       <p className={styles.listTitle}>{name.replaceAll('-', ' ')}</p>
-                      <p className={styles.listSubtitle}>{count} occurrences</p>
                     </div>
                     <div className={`${styles.listBadge} ${count > 10 ? styles.badgeHigh : count > 5 ? styles.badgeMedium : styles.badgeLow}`}>
                       {count}
@@ -160,7 +181,6 @@ export default function Overview() {
         <div className={`${styles.card} ${styles.clickableCard}`} onClick={handleModulesClick}>
           <div className={styles.cardHeader}>
             <h3>Most Problematic Modules</h3>
-            <div className={`${styles.badge} ${styles.badgeWarning}`}>Attention Needed</div>
           </div>
           <div className={styles.cardBody}>
             <div className={styles.listContainer}>
@@ -188,7 +208,6 @@ export default function Overview() {
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <h3>Project Totals</h3>
-            <div className={`${styles.badge} ${styles.badgeInfo}`}>Raw Data</div>
           </div>
           <div className={styles.cardBody}>
             <div className={styles.statsGrid}>
