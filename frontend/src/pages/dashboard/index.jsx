@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet, NavLink, useParams } from 'react-router-dom'
 import styles from './style.module.css'
-import github from '/github.svg'
+import desmell from '/desmell.png'
 import { useFetch } from '../../hooks/useFetch'
 
 const VITE_API_URL = import.meta.env.VITE_API_URL
@@ -24,7 +24,7 @@ export default function Dashboard() {
     <div className={styles.content}>
       <header>
         <div>
-          <p>DeSmell</p>
+          <img src={desmell} alt="DeSmell Logo" />
         </div>
 
         <nav>

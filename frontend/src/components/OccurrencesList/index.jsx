@@ -114,10 +114,41 @@ export default function OccurrencesList({ type, identifier, title }) {
     )
   }
 
+  const codeSmellExternalLink = {
+    'too-complex': 'https://gitlab.com/interscity/dsmlcodingpatterns/-/blob/main/high-cyclomatic-complexity.md',
+    'too-many-arguments': 'https://gitlab.com/interscity/dsmlcodingpatterns/-/blob/main/too-many-arguments.md',
+    'too-many-locals': 'https://gitlab.com/interscity/dsmlcodingpatterns/-/blob/main/too-many-local-variables.md',
+    'too-many-instance-attributes': 'https://gitlab.com/interscity/dsmlcodingpatterns/-/blob/main/too-many-instances-attributes.md',
+    'too-many-statements': 'https://gitlab.com/interscity/dsmlcodingpatterns/-/blob/main/too-many-statements.md'
+  }
+
   return (
     <>
       <div className={styles.occurrencesList}>
         <div className={styles.header}>
+          {type === 'codeSmells' ? (
+            <a
+              className={styles.externalLinkButton}
+              target="_blank"
+              rel="noopener noreferrer"
+              href={codeSmellExternalLink[occurrences[0].symbol]}
+            >
+              Access External Content
+              <svg
+                className={styles.externalLinkIcon}
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth="1.5"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H18m0 0v4.5M18 6l-7.5 7.5M8.25 7.5H6A2.25 2.25 0 003.75 9.75v8.25A2.25 2.25 0 006 20.25h8.25A2.25 2.25 0 0016.5 18v-2.25" />
+              </svg>
+            </a>
+          ) : (
+            <h2></h2>
+          )}
           <div className={styles.count}>{occurrences.length} occurrences found</div>
         </div>
         
