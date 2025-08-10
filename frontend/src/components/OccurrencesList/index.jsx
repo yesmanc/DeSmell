@@ -118,7 +118,6 @@ export default function OccurrencesList({ type, identifier, title }) {
     <>
       <div className={styles.occurrencesList}>
         <div className={styles.header}>
-          <h3>All occurrences of "{title}"</h3>
           <div className={styles.count}>{occurrences.length} occurrences found</div>
         </div>
         

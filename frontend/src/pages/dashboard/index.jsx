@@ -24,8 +24,7 @@ export default function Dashboard() {
     <div className={styles.content}>
       <header>
         <div>
-          <img src={github} alt="GitHub" />
-          <p>{projectData && projectData.data && projectData.data['project-name']}</p>
+          <p>DeSmell</p>
         </div>
 
         <nav>
@@ -38,7 +37,7 @@ export default function Dashboard() {
           </NavLink>
         </nav>
       </header>
-      {pylintData.loading ? <h1>Loading</h1> : pylintData.data && <Outlet context={{ 'data': pylintData.data }} />}
+      {pylintData.loading ? <h1>Loading</h1> : pylintData.data && <Outlet context={{ 'data': pylintData.data, 'project': projectData.data }} />}
     </div>
   )
 }

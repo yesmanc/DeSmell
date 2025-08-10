@@ -7,7 +7,7 @@ import ModalList from '../../components/ModalList'
 import OccurrencesList from '../../components/OccurrencesList'
 
 export default function Overview() {
-  const { data } = useOutletContext()
+  const { data, project } = useOutletContext()
   const [isExpanded, setIsExpanded] = useState(false)
   const [modalState, setModalState] = useState({ isOpen: false, type: null, title: '', data: [] })
   const [occurrencesState, setOccurrencesState] = useState({ 
@@ -93,7 +93,7 @@ export default function Overview() {
     <div className={styles.container}>
       {/* Header */}
       <div className={styles.header}>
-        <h1 className={styles.title}>Project Overview</h1>
+        <h1 className={styles.title}>{project['project-name']} - Overview</h1>
         <p className={styles.description}>
           Comprehensive analysis of code quality, structure, and metrics
         </p>
