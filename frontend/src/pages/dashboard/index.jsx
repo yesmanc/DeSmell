@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Outlet, NavLink, useParams } from 'react-router-dom'
+import { Outlet, NavLink, useParams, useNavigate } from 'react-router-dom'
 import styles from './style.module.css'
 import desmell from '/desmell.png'
 import { useFetch } from '../../hooks/useFetch'
@@ -8,6 +8,7 @@ const VITE_API_URL = import.meta.env.VITE_API_URL
 
 export default function Dashboard() {
   const { projectId } = useParams()
+  const navigate = useNavigate()
   console.log(projectId)
   const token = localStorage.getItem('token')
   const request = {
@@ -20,11 +21,21 @@ export default function Dashboard() {
   const projectData = useFetch(`${VITE_API_URL}/metric/get-infos/${projectId}`, request)
   const pylintData = useFetch(`${VITE_API_URL}/metric/get-data/${projectId}`, request)
 
+  const handleBackToProjects = () => {
+    navigate('/projects')
+  }
+
   return (
     <div className={styles.content}>
       <header>
         <div>
           <img src={desmell} alt="DeSmell Logo" />
+          <button 
+            onClick={handleBackToProjects}
+            className={styles.backButton}
+          >
+            ← Back to Projects
+          </button>
         </div>
 
         <nav>
