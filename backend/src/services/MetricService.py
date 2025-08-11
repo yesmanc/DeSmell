@@ -173,9 +173,15 @@ class MetricService:
         with open(filepath, 'r', encoding='utf-8-sig') as f:
             source = f.read()
 
-        num_lines = len(source.splitlines())
+        lines = source.splitlines()
+        num_lines = 0
 
-        tree = ast.parse(source, filename=filepath)
+        for line in lines:
+            stripped_line = line.strip()
+            if stripped_line and not stripped_line.startswith('#'):
+                num_lines += 1
+
+        tree = ast.parse(source, filename=filepath)                                                                                                     
 
         class_count = 0
         function_count = 0
