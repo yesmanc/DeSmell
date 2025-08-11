@@ -359,6 +359,11 @@
   padding: 0;
 }
 
+/* Ensure Treemap always has a measurable height */
+.treemapFixed {
+  min-height: 480px;
+}
+
 /* Clickable Cards */
 .clickableCard {
   cursor: pointer;

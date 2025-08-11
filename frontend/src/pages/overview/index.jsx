@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import styles from './style.module.css'
 import { useOutletContext } from 'react-router-dom'
 import Treemap from '../../components/Treemap'
@@ -16,6 +16,15 @@ export default function Overview() {
     identifier: null, 
     title: '' 
   })
+
+  // When a modal opens/closes, nudge Plotly to resize
+  const modalAnyOpen = modalState.isOpen || occurrencesState.isOpen
+  useEffect(() => {
+    const t = setTimeout(() => {
+      window.dispatchEvent(new Event('resize'))
+    }, 50)
+    return () => clearTimeout(t)
+  }, [modalAnyOpen])
 
   // Calculate summary metrics
   const totalCodeSmells = data["code_smells"]?.reduce((sum, item) => sum + item.count, 0) || 0
@@ -283,6 +292,8 @@ export default function Overview() {
           </div>
           <div className={styles.cardBody}>
             <Treemap 
+              key={modalAnyOpen ? 'modal-open' : 'modal-closed'}
+              className={styles.treemapFixed}
               data={data["treemap"]} 
               showColorbar={true}
             />
