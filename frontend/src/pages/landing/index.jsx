@@ -1,7 +1,7 @@
 import React, { useActionState } from 'react'
 import styles from './style.module.css'
 import clip from '/clip.svg'
-import FileBrowser from '../../components/file-browser'
+import FileBrowser from '../../components/FileBrowser'
 import { useNavigate } from 'react-router-dom'
 
 const VITE_API_URL = import.meta.env.VITE_API_URL
