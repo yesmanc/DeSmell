@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from 'react'
 import Plot from 'react-plotly.js'
 import styles from './style.module.css'
 
@@ -7,12 +8,57 @@ export default function Treemap({
   showColorbar = true,
   minRatio = 0,       // Minimum ratio for color scale (good)
   maxRatio = 0.1,     // Maximum ratio for color scale (bad)
+  minAbsoluteSmells = 0,  // Minimum absolute smells count (good)
+  maxAbsoluteSmells = 20, // Maximum absolute smells count (bad)
+  useAbsoluteCount: propUseAbsoluteCount, // Allow controlling from parent component
+  onToggleMetric, // Callback for when the toggle changes
   colorScale = [
     [0, 'rgb(0, 107, 164)'],     // Blue for good (low code smell density)
     [0.5, 'rgb(255, 255, 191)'], // Light yellow/beige for medium code smell density
     [1, 'rgb(214, 96, 77)']      // Orange-red for bad (high code smell density) 
   ]
 }) {
+  // Reference to the plot component
+  const plotRef = React.useRef(null);
+  
+  // Create local state for toggle switch if not provided via props
+  const [localUseAbsoluteCount, setLocalUseAbsoluteCount] = useState(false);
+  
+  // Determine which value to use (prop or local state)
+  const useAbsoluteCount = propUseAbsoluteCount !== undefined 
+    ? propUseAbsoluteCount 
+    : localUseAbsoluteCount;
+    
+  // Effect to trigger resize when visualization mode changes
+  useEffect(() => {
+    // Small delay to allow the DOM to update
+    const timer = setTimeout(() => {
+      if (plotRef.current && plotRef.current.resizeHandler) {
+        plotRef.current.resizeHandler();
+      }
+    }, 100);
+    
+    return () => clearTimeout(timer);
+  }, [useAbsoluteCount]);
+
+  // Handler for toggle switch
+  const handleToggleChange = () => {
+    const newValue = !localUseAbsoluteCount;
+    setLocalUseAbsoluteCount(newValue);
+    
+    // If parent component provided callback, invoke it
+    if (onToggleMetric) {
+      onToggleMetric(newValue);
+    }
+    
+    // Force a resize after state update to fix cropping issues
+    setTimeout(() => {
+      if (plotRef.current && plotRef.current.resizeHandler) {
+        plotRef.current.resizeHandler();
+      }
+    }, 100);
+  };
+
   if (!data || !Array.isArray(data) || data.length === 0) {
     return (
       <div className={`${styles.treemapContainer} ${className}`}>
@@ -59,19 +105,40 @@ export default function Treemap({
            `Smell Density: ${density}%`
   })
 
-  // Calculate code smell density ratios for coloring
-  const codeSmellRatios = data.map(item => {
-    const codeSmells = item.count || 0
-    const lines = item.num_lines || 1 // Avoid division by zero
-    return codeSmells / lines
-  })
-
-  // Use the provided min and max values for the fixed scale
-  // These are already defined as props with defaults: minRatio = 0, maxRatio = 0.1
+  // Choose between density or absolute count based on useAbsoluteCount prop
+  let colorValues, minValue, maxValue, colorBarTitle, tickLabels;
+  
+  if (useAbsoluteCount) {
+    // Use absolute number of code smells for coloring
+    colorValues = data.map(item => item.count || 0);
+    minValue = minAbsoluteSmells;
+    maxValue = maxAbsoluteSmells;
+    colorBarTitle = 'Code Smells (Count)';
+    tickLabels = [
+      `Good (${minAbsoluteSmells})`, 
+      `Medium (${Math.floor((maxAbsoluteSmells + minAbsoluteSmells) / 2)})`, 
+      `Bad (${maxAbsoluteSmells}+)`
+    ];
+  } else {
+    // Use code smell density (ratio) for coloring
+    colorValues = data.map(item => {
+      const codeSmells = item.count || 0;
+      const lines = item.num_lines || 1; // Avoid division by zero
+      return codeSmells / lines;
+    });
+    minValue = minRatio;
+    maxValue = maxRatio;
+    colorBarTitle = 'Code Smell Density';
+    tickLabels = [
+      `Good (${(minRatio * 100).toFixed(0)}%)`, 
+      `Medium (${(maxRatio/2 * 100).toFixed(1)}%)`, 
+      `Bad (${(maxRatio * 100).toFixed(0)}%+)`
+    ];
+  }
   
   // Clamp values to the fixed range for color mapping
-  const clampedRatios = codeSmellRatios.map(ratio => 
-    Math.min(Math.max(ratio, minRatio), maxRatio)
+  const clampedValues = colorValues.map(value => 
+    Math.min(Math.max(value, minValue), maxValue)
   )
 
   const treemapConfig = {
@@ -83,19 +150,15 @@ export default function Treemap({
     text: hoverText,
     hoverinfo: 'text',
     marker: {
-      colors: clampedRatios,
+      colors: clampedValues,
       colorscale: colorScale,
       showscale: showColorbar,
-      cmin: minRatio,
-      cmax: maxRatio,
+      cmin: minValue,
+      cmax: maxValue,
       colorbar: showColorbar ? {
-        title: 'Code Smell Density',
-        tickvals: [minRatio, maxRatio/2, maxRatio],
-        ticktext: [
-          `Good (${(minRatio * 100).toFixed(0)}%)`, 
-          `Medium (${(maxRatio/2 * 100).toFixed(1)}%)`, 
-          `Bad (${(maxRatio * 100).toFixed(0)}%+)`
-        ],
+        title: colorBarTitle,
+        tickvals: [minValue, (maxValue + minValue)/2, maxValue],
+        ticktext: tickLabels,
         thickness: 15,
       } : undefined,
       line: {
@@ -117,13 +180,31 @@ export default function Treemap({
 
   return (
     <div className={`${styles.treemapContainer} ${className}`}>
+      <div className={styles.treemapControls}>
+        <label className={styles.toggleSwitch}>
+          <span>Color by: {useAbsoluteCount ? 'Total Code Smells' : 'Code Smell Density'}</span>
+          <div className={styles.toggleContainer}>
+            <input 
+              type="checkbox" 
+              checked={useAbsoluteCount}
+              onChange={handleToggleChange}
+            />
+            <span className={styles.slider}></span>
+          </div>
+        </label>
+      </div>
+      
       <Plot
+        key={`treemap-${useAbsoluteCount ? 'absolute' : 'density'}`}
+        ref={plotRef}
         data={[treemapConfig]}
         layout={{
           margin: { t: 0, l: 0, r: 0, b: 0 },
           paper_bgcolor: 'transparent',
           plot_bgcolor: 'transparent',
-          autosize: true
+          autosize: true,
+          width: null,  // Let it fill container
+          height: null  // Let it fill container
         }}
         config={{
           displayModeBar: false,
@@ -131,7 +212,7 @@ export default function Treemap({
         }}
         style={{
           width: '100%',
-          height: '100%',
+          height: 'calc(100% - 45px)', // Account for controls
           backgroundColor: 'transparent'
         }}
         useResizeHandler={true}
