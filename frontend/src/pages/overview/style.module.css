@@ -89,6 +89,18 @@
   color: #059669;
 }
 
+.qualityGood {
+  background-color: rgba(62, 187, 255, 0.356);
+}
+
+.qualityMedium {
+  background-color: rgba(255, 255, 110, 0.39);
+}
+
+.qualityPoor {
+  background-color: rgba(255, 100, 76, 0.329);
+}
+
 .cardContent {
   flex: 1;
 }
@@ -357,6 +369,26 @@
 .expanded .cardBody {
   height: calc(100vh - 80px);
   padding: 0;
+}
+
+/* Ensure Treemap always has a measurable height */
+.treemapFixed {
+  min-height: 480px;
+}
+
+/* Clickable Cards */
+.clickableCard {
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.clickableCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px 0 rgba(0, 0, 0, 0.12), 0 4px 10px 0 rgba(0, 0, 0, 0.08);
+}
+
+.clickableCard:active {
+  transform: translateY(0);
 }
 
 /* Responsive design */

@@ -14,9 +14,9 @@ class ProjectService:
         client = MongoClient(self.MONGO_URL)
         return client[self.MONGO_DB][collection_name]
 
-    def get_projects(self, payload):
+    def get_projects(self, user_id):
         cursor = self.collection.find({
-            'user_id': payload['user_id'],
+            'user_id': user_id,
         })
 
         projects = []
@@ -47,7 +47,8 @@ class ProjectService:
         result = self.collection.insert_one({
             'path': folder_name,
             'name': project_name,
-            'user_id': user_id
+            'user_id': user_id,
+            'active': False,
         })
 
         return str(result.inserted_id)
@@ -91,3 +92,50 @@ class ProjectService:
             print(f'Error type: {type(e).__name__}')
             print(f'Error: {e}')
             return False
+
+    def is_project_owned_by_user(self, project_id, user_id):
+        try:
+            result = self.collection.find_one(
+                {'_id': ObjectId(project_id), 'user_id': user_id}
+            )
+            return result is not None
+        except Exception as e:
+            print(f'Error type: {type(e).__name__}')
+            print(f'Error: {e}')
+            return False
+
+    def delete_project(self, project_id, user_id):
+        """
+        Delete a project if it belongs to the user.
+        
+        Args:
+            project_id (str): The project ID to delete
+            user_id (str): The user ID who owns the project
+            
+        Returns:
+            dict: The project data before deletion (including path for cleanup)
+            None: If project not found or not owned by user
+        """
+        try:
+            # First get the project data before deletion (for cleanup purposes)
+            project = self.collection.find_one(
+                {'_id': ObjectId(project_id), 'user_id': user_id}
+            )
+            
+            if not project:
+                return None
+            
+            # Delete the project
+            result = self.collection.delete_one(
+                {'_id': ObjectId(project_id), 'user_id': user_id}
+            )
+            
+            if result.deleted_count > 0:
+                return project
+            else:
+                return None
+                
+        except Exception as e:
+            print(f'Error type: {type(e).__name__}')
+            print(f'Error: {e}')
+            return None

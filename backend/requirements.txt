@@ -5,3 +5,5 @@ python-dotenv
 pyjwt
 pymongo
 GitPython
+astroid
+bcrypt

@@ -1,29 +1,108 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import styles from './style.module.css'
 import { useOutletContext } from 'react-router-dom'
 import Treemap from '../../components/Treemap'
+import Modal from '../../components/Modal'
+import ModalList from '../../components/ModalList'
+import OccurrencesList from '../../components/OccurrencesList'
 
 export default function Overview() {
-  const { data } = useOutletContext()
+  const { data, project } = useOutletContext()
   const [isExpanded, setIsExpanded] = useState(false)
+  const [modalState, setModalState] = useState({ isOpen: false, type: null, title: '', data: [] })
+  const [occurrencesState, setOccurrencesState] = useState({ 
+    isOpen: false, 
+    type: null, 
+    identifier: null, 
+    title: '' 
+  })
+
+  // When a modal opens/closes, nudge Plotly to resize
+  const modalAnyOpen = modalState.isOpen || occurrencesState.isOpen
+  useEffect(() => {
+    const t = setTimeout(() => {
+      window.dispatchEvent(new Event('resize'))
+    }, 50)
+    return () => clearTimeout(t)
+  }, [modalAnyOpen])
 
   // Calculate summary metrics
   const totalCodeSmells = data["code_smells"]?.reduce((sum, item) => sum + item.count, 0) || 0
   const totalLines = data["raw"]?.[0] || 0
   const totalClasses = data["raw"]?.[1] || 0
   const totalFunctions = data["raw"]?.[2] || 0
-  
-  // Calculate advanced quality metrics
-  const qualityScore = totalLines > 0 ? Math.max(0, 100 - Math.round((totalCodeSmells / totalLines) * 1000)) : 100
-  const technicalDebtRatio = totalLines > 0 ? ((totalCodeSmells / totalLines) * 100).toFixed(2) : 0
-  const avgIssuesPerFunction = totalFunctions > 0 ? (totalCodeSmells / totalFunctions).toFixed(1) : 0
-  const codeComplexity = totalFunctions > 0 ? (totalLines / totalFunctions).toFixed(1) : 0
+
+  console.log(`Total Code Smells: ${totalCodeSmells}, Total Lines: ${totalLines}, Total Classes: ${totalClasses}, Total Functions: ${totalFunctions}`)
+
+  // Calculate quality metrics
+  const calculateQualityScore = () => {
+    if (totalLines === 0) return 1;
+    
+    const issuesDensity = (totalCodeSmells / totalLines) * 100;
+
+    const avgLinesPerClass = totalClasses > 0 ? totalLines / totalClasses : 0;
+
+    const avgLinesPerFunction = totalFunctions > 0 ? totalLines / totalFunctions : 0;
+
+
+    const issuesScore = Math.exp(-0.01 * issuesDensity); 
+    const classSizeScore = Math.exp(-0.005 * avgLinesPerClass);
+    const functionSizeScore = Math.exp(-0.003 * avgLinesPerFunction); 
+    
+    return (
+      issuesScore * 0.6 +
+      classSizeScore * 0.25 +
+      functionSizeScore * 0.15
+    );
+  };
+
+  const qualityScore = Math.round(calculateQualityScore() * 100);
+  const avgLinesPerFunction = totalFunctions > 0 ? (totalLines / totalFunctions).toFixed(0) : 0;
+  const avgLinesPerClass = totalClasses > 0 ? (totalLines / totalClasses).toFixed(0) : 0;
+  const duplicatedCodePercentage = 0; // Placeholder - you'll need to add this data from backend
+
+  // Modal handlers
+  const openModal = (type, title, modalData) => {
+    setModalState({ isOpen: true, type, title, data: modalData })
+  }
+
+  const closeModal = () => {
+    setModalState({ isOpen: false, type: null, title: '', data: [] })
+  }
+
+  const handleCodeSmellsClick = () => {
+    openModal('codeSmells', 'All Code Smells - Click to view occurrences', data["code_smells"] || [])
+  }
+
+  const handleModulesClick = () => {
+    openModal('modules', 'All Problematic Modules - Click to view occurrences', data["modules"] || [])
+  }
+
+  // Occurrences handlers
+  const handleItemClick = (identifier, title) => {
+    closeModal()
+    setOccurrencesState({
+      isOpen: true,
+      type: modalState.type,
+      identifier,
+      title
+    })
+  }
+
+  const closeOccurrences = () => {
+    setOccurrencesState({
+      isOpen: false,
+      type: null,
+      identifier: null,
+      title: ''
+    })
+  }
 
   return (
     <div className={styles.container}>
       {/* Header */}
       <div className={styles.header}>
-        <h1 className={styles.title}>Project Overview</h1>
+        <h1 className={styles.title}>{project['project-name']} - Overview</h1>
         <p className={styles.description}>
           Comprehensive analysis of code quality, structure, and metrics
         </p>
@@ -31,7 +110,13 @@ export default function Overview() {
 
       {/* Summary Cards */}
       <div className={styles.summaryGrid}>
-        <div className={styles.summaryCard}>
+        <div 
+          className={`${styles.summaryCard} ${
+            qualityScore > 75 ? styles.qualityGood : 
+            qualityScore > 50 ? styles.qualityMedium : 
+            styles.qualityPoor
+          }`}
+        >
           <div className={styles.cardIcon}>
             <svg fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
@@ -50,8 +135,8 @@ export default function Overview() {
             </svg>
           </div>
           <div className={styles.cardContent}>
-            <p className={styles.cardValue}>{technicalDebtRatio}%</p>
-            <p className={styles.cardLabel}>Technical Debt</p>
+            <p className={styles.cardValue}>{duplicatedCodePercentage}%</p>
+            <p className={styles.cardLabel}>Duplicated Code</p>
           </div>
         </div>
 
@@ -62,7 +147,7 @@ export default function Overview() {
             </svg>
           </div>
           <div className={styles.cardContent}>
-            <p className={styles.cardValue}>{codeComplexity}</p>
+            <p className={styles.cardValue}>{avgLinesPerFunction}</p>
             <p className={styles.cardLabel}>Avg Lines/Function</p>
           </div>
         </div>
@@ -74,8 +159,8 @@ export default function Overview() {
             </svg>
           </div>
           <div className={styles.cardContent}>
-            <p className={styles.cardValue}>{avgIssuesPerFunction}</p>
-            <p className={styles.cardLabel}>Issues/Function</p>
+            <p className={styles.cardValue}>{avgLinesPerClass}</p>
+            <p className={styles.cardLabel}>Avg Lines/Class</p>
           </div>
         </div>
       </div>
@@ -83,10 +168,9 @@ export default function Overview() {
       {/* Main Content Grid */}
       <div className={styles.contentGrid}>
         {/* Code Smells Card */}
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.clickableCard}`} onClick={handleCodeSmellsClick}>
           <div className={styles.cardHeader}>
             <h3>Most Recurrent Code Smells</h3>
-            <div className={styles.badge}>Top Issues</div>
           </div>
           <div className={styles.cardBody}>
             <div className={styles.listContainer}>
@@ -97,7 +181,6 @@ export default function Overview() {
                     <div className={styles.listRank}>{index + 1}</div>
                     <div className={styles.listContent}>
                       <p className={styles.listTitle}>{name.replaceAll('-', ' ')}</p>
-                      <p className={styles.listSubtitle}>{count} occurrences</p>
                     </div>
                     <div className={`${styles.listBadge} ${count > 10 ? styles.badgeHigh : count > 5 ? styles.badgeMedium : styles.badgeLow}`}>
                       {count}
@@ -110,10 +193,9 @@ export default function Overview() {
         </div>
 
         {/* Problematic Modules Card */}
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.clickableCard}`} onClick={handleModulesClick}>
           <div className={styles.cardHeader}>
             <h3>Most Problematic Modules</h3>
-            <div className={`${styles.badge} ${styles.badgeWarning}`}>Attention Needed</div>
           </div>
           <div className={styles.cardBody}>
             <div className={styles.listContainer}>
@@ -141,7 +223,6 @@ export default function Overview() {
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <h3>Project Totals</h3>
-            <div className={`${styles.badge} ${styles.badgeInfo}`}>Raw Data</div>
           </div>
           <div className={styles.cardBody}>
             <div className={styles.statsGrid}>
@@ -217,12 +298,40 @@ export default function Overview() {
           </div>
           <div className={styles.cardBody}>
             <Treemap 
+              key={modalAnyOpen ? 'modal-open' : 'modal-closed'}
+              className={styles.treemapFixed}
               data={data["treemap"]} 
               showColorbar={true}
             />
           </div>
         </div>
       </div>
+
+      {/* Modal */}
+      <Modal 
+        isOpen={modalState.isOpen} 
+        onClose={closeModal} 
+        title={modalState.title}
+      >
+        <ModalList 
+          items={modalState.data} 
+          type={modalState.type} 
+          onItemClick={handleItemClick}
+        />
+      </Modal>
+
+      {/* Occurrences Modal */}
+      <Modal 
+        isOpen={occurrencesState.isOpen} 
+        onClose={closeOccurrences} 
+        title={`Occurrences: ${occurrencesState.title}`}
+      >
+        <OccurrencesList 
+          type={occurrencesState.type}
+          identifier={occurrencesState.identifier}
+          title={occurrencesState.title}
+        />
+      </Modal>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './style.module.css';
 import github from '/github.svg'
@@ -9,6 +9,10 @@ const VITE_API_URL = import.meta.env.VITE_API_URL
 let navigate = null
 export default function Projects() {
   navigate = useNavigate()
+  const [deletingProject, setDeletingProject] = useState(null)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [projectToDelete, setProjectToDelete] = useState(null)
+  const [refreshTrigger, setRefreshTrigger] = useState(0)
 
   const token = localStorage.getItem('token')
   const request = {
@@ -18,7 +22,48 @@ export default function Projects() {
       'Authorization': `Bearer ${token}`
     },
   }
-  const response = useFetch(`${VITE_API_URL}/project/get-projects`, request)
+  const response = useFetch(`${VITE_API_URL}/project/get-projects`, request, [refreshTrigger])
+
+  const handleDeleteProject = async (project) => {
+    setProjectToDelete(project)
+    setShowDeleteModal(true)
+  }
+
+  const confirmDelete = async () => {
+    if (!projectToDelete) return
+
+    setDeletingProject(projectToDelete.id)
+    setShowDeleteModal(false)
+
+    try {
+      const response = await fetch(`${VITE_API_URL}/project/${projectToDelete.id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.success) {
+        // Trigger a refresh of the projects list
+        setRefreshTrigger(prev => prev + 1)
+      } else {
+        alert(data.message || 'Failed to delete project')
+      }
+    } catch (error) {
+      console.error('Error deleting project:', error)
+      alert('Failed to delete project. Please try again.')
+    } finally {
+      setDeletingProject(null)
+      setProjectToDelete(null)
+    }
+  }
+
+  const cancelDelete = () => {
+    setShowDeleteModal(false)
+    setProjectToDelete(null)
+  }
 
   return (
     <div className={styles.container}>
@@ -79,10 +124,19 @@ export default function Projects() {
                     <img src={github} alt="GitHub" height={20} width={20} />
                   </div>
                   <div className={styles.cardActions}>
-                    <button className={styles.actionButton}>
-                      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
-                      </svg>
+                    <button 
+                      className={styles.deleteButton}
+                      onClick={() => handleDeleteProject(project)}
+                      disabled={deletingProject === project.id}
+                      title="Delete project"
+                    >
+                      {deletingProject === project.id ? (
+                        <div className={styles.deleteSpinner}></div>
+                      ) : (
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1-1H9a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      )}
                     </button>
                   </div>
                 </div>
@@ -118,6 +172,41 @@ export default function Projects() {
           </div>
         )}
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalContent}>
+            <div className={styles.modalHeader}>
+              <h3>Delete Project</h3>
+              <button onClick={cancelDelete} className={styles.modalCloseButton}>
+                ×
+              </button>
+            </div>
+            <div className={styles.modalBody}>
+              <div className={styles.warningIcon}>
+                <svg fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <p>
+                Are you sure you want to delete <strong>"{projectToDelete?.name}"</strong>?
+              </p>
+              <p className={styles.warningText}>
+                This action cannot be undone. All project data and files will be permanently removed.
+              </p>
+            </div>
+            <div className={styles.modalFooter}>
+              <button onClick={cancelDelete} className={styles.cancelButton}>
+                Cancel
+              </button>
+              <button onClick={confirmDelete} className={styles.confirmDeleteButton}>
+                Delete Project
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

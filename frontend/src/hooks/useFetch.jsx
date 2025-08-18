@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 
-export const useFetch = (url, options) => {
+export const useFetch = (url, options, dependencies) => {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -9,7 +9,7 @@ export const useFetch = (url, options) => {
 
   useEffect(() => {
     fetchData(setters, url, options)
-  }, [url])
+  }, [url, ...(dependencies || [])])
 
   return { data, loading, error }
 }

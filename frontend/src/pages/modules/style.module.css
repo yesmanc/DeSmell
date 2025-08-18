@@ -322,6 +322,51 @@
   border-bottom: none;
 }
 
+.clickableRow {
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.clickableRow:hover {
+  background-color: #f1f5f9 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.1);
+}
+
+.clickableRow:active {
+  transform: translateY(0);
+}
+
+.clickableRow::after {
+  content: '👁';
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  position: absolute;
+  right: 1rem;
+  font-size: 0.875rem;
+}
+
+.clickableRow:hover::after {
+  opacity: 0.7;
+}
+
+.clickableRow {
+  position: relative;
+}
+
+.disabledRow {
+  cursor: default !important;
+  opacity: 0.6;
+  position: relative;
+}
+
+.disabledRow:hover {
+  background-color: #f8fafc !important;
+  transform: none !important;
+  box-shadow: none !important;
+  cursor: default !important;
+}
+
 /* File info */
 .fileInfo {
   display: flex;

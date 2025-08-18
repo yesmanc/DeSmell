@@ -1,9 +1,38 @@
 from flask import Blueprint
 from src.controllers.ProjectController import ProjectController 
+from src.middlewares.AuthMiddleware import AuthMiddleware
+from flask import request
 
+token_required = AuthMiddleware()
 projectController = ProjectController()
 
 project_bp = Blueprint('project_bp', __name__, url_prefix='/project')
-project_bp.route("/get-projects", methods=["GET"])(projectController.get_projects)
-project_bp.route("/clone-repo", methods=["POST"])(projectController.clone)
-project_bp.route("/select-folder", methods=["POST"])(projectController.select_folder)
+
+@project_bp.route("/get-projects", methods=["GET"])
+@token_required
+def get_projects():
+    return projectController.get_projects()
+
+@project_bp.route("/clone-repo", methods=["POST"])
+@token_required
+def clone_repo():
+    return projectController.clone()
+
+@project_bp.route("/select-folder", methods=["POST"])
+@token_required
+def select_folder():
+    return projectController.select_folder()
+
+@project_bp.route("/<project_id>/file", methods=["GET"])
+@token_required
+def get_file_content(project_id):
+    file_path = request.args.get('path')
+    if not file_path:
+        return {"message": "Missing 'path' query parameter", "success": False}, 400
+    
+    return projectController.get_file_content(project_id, file_path)
+
+@project_bp.route("/<project_id>", methods=["DELETE"])
+@token_required
+def delete_project(project_id):
+    return projectController.delete_project(project_id)

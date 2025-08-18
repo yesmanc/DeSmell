@@ -30,13 +30,13 @@ class MetricService:
 
     def run_linter(self):
         try:
+            print('Running pylint on project at:', f"./{self.CLONE_DIRECTORY}/{self.project_path}/{self.target_folder}")
             output_stream = StringIO()
             old_sysout = sys.stdout
             sys.stdout = output_stream
-
             reporter = JSON2Reporter()
             pylint_args = [
-                '--rcfile=./src/services/pylintrc',
+                '--rcfile=./src/services/pylintrc', 
                 '--enable-all-extensions', 
                 '--output-format=json',
                 f"./{self.CLONE_DIRECTORY}/{self.project_path}/{self.target_folder}",
@@ -44,7 +44,6 @@ class MetricService:
             Run(pylint_args, reporter=reporter, exit=False)
 
             sys.stdout = old_sysout
-
             json_output = output_stream.getvalue()
             json_output = json.loads(json_output)
 
@@ -52,14 +51,15 @@ class MetricService:
             for item in json_output:
                 item['project_id'] = self.project_id
 
-            self.save_metrics(json_output, 'metrics')
+            if json_output:
+                self.save_metrics(json_output, 'metrics')
             self.get_raw_metrics()
 
             print('Pylint run was successful')
             return True
 
         except Exception as e:
-            print(f'Error running pylint: {e}')
+            print(f'Error running pylint: {e}', file=old_sysout)
             return False
 
     def get_size_metrics(self):
@@ -92,7 +92,7 @@ class MetricService:
         collection = self._get_mongo_collection(collection_name)
         collection.insert_many(document)
 
-    def calculate_most_common_antipatterns(self, n=5):
+    def calculate_most_common_antipatterns(self):
         pipeline = [
             {"$match": {
                 "project_id": self.project_id,
@@ -108,7 +108,6 @@ class MetricService:
             {"$sort": {
                 "count": -1
             }},
-            {"$limit": n},
             {"$project": {
                 "_id": 0,
                 "name": "$_id.symbol",
@@ -120,7 +119,7 @@ class MetricService:
 
         return list(cursor)
 
-    def calculate_most_problematic_modules(self, n=5):
+    def calculate_most_problematic_modules(self):
         pipeline = [
             {"$match": {
                 "project_id": self.project_id,
@@ -136,7 +135,6 @@ class MetricService:
             {"$sort": {
                 "count": -1
             }},
-            {"$limit": n},
             {"$project": {
                 "_id": 0,
                 "module": "$_id.path",
@@ -175,9 +173,15 @@ class MetricService:
         with open(filepath, 'r', encoding='utf-8-sig') as f:
             source = f.read()
 
-        num_lines = len(source.splitlines())
+        lines = source.splitlines()
+        num_lines = 0
 
-        tree = ast.parse(source, filename=filepath)
+        for line in lines:
+            stripped_line = line.strip()
+            if stripped_line and not stripped_line.startswith('#'):
+                num_lines += 1
+
+        tree = ast.parse(source, filename=filepath)                                                                                                     
 
         class_count = 0
         function_count = 0
@@ -185,7 +189,7 @@ class MetricService:
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):
                 class_count += 1
-            elif isinstance(node, ast.FunctionDef):
+            elif isinstance(node, ast.FunctionDef) or isinstance(node, ast.AsyncFunctionDef):
                 function_count += 1
 
         self.save_metrics([{
@@ -227,3 +231,52 @@ class MetricService:
         collection = self._get_mongo_collection('raw_metrics')
         cursor = collection.aggregate(pipeline)
         return list(cursor)
+    
+    def get_ocurrences_by_code_smell(self, project_id, code_smell):
+        print(f"Getting occurrences for code smell: {code_smell} in project: {project_id}")
+
+
+        pipeline = [
+            {"$match": {
+                "project_id": project_id,
+                "symbol": code_smell
+            }},
+            {"$project": {
+            "_id": 0,
+            "project_id": 1,
+            "symbol": 1,
+            "path": 1,
+            "line": 1,
+            "column": 1,
+            "message": 1,
+            "type": 1
+            }}
+        ]
+
+        cursor = self.collection.aggregate(pipeline)
+        result = list(cursor)
+        return result
+
+    def get_ocurrences_by_module(self, project_id, module):
+        print(f"Getting occurrences for module: {module} in project: {project_id}")
+
+        pipeline = [
+            {"$match": {
+                "project_id": project_id,
+                "path": module
+            }},
+            {"$project": {
+                "_id": 0,
+                "project_id": 1,
+                "symbol": 1,
+                "path": 1,
+                "line": 1,
+                "column": 1,
+                "message": 1,
+                "type": 1
+            }}
+        ]
+
+        cursor = self.collection.aggregate(pipeline)
+        result = list(cursor)
+        return result

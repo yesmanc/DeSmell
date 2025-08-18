@@ -1,4 +1,4 @@
-from flask import request
+from flask import request, g
 from functools import wraps
 from src.services.UserService import UserService
 
@@ -17,5 +17,7 @@ class AuthMiddleware:
             payload = self.user_service.decode_token(token)
             if not payload:
                 return {"message": "Invalid or expired token", "success": False}, 401
-            return func(*args, **kwargs, payload=payload)
+            print(f"Decoded payload: {payload}")
+            g.user_id = payload['user_id']
+            return func(*args, **kwargs)
         return wrapper

@@ -1,8 +1,34 @@
 from flask import Blueprint
 from src.controllers.MetricController import MetricController
+from src.middlewares.AuthMiddleware import AuthMiddleware
+from src.middlewares.CanAccessProject import CanAccessProject
 
 metricController = MetricController()
+token_required = AuthMiddleware()
+can_access_project = CanAccessProject()
 
 metric_bp = Blueprint('metrics_bp', __name__, url_prefix='/metric')
-metric_bp.route("/get-infos/<id>", methods=['GET'])(metricController.get_infos)
-metric_bp.route("/get-data/<id>", methods=['GET'])(metricController.get_data)
+
+@metric_bp.route("/get-infos/<project_id>", methods=['GET'])
+@token_required
+@can_access_project
+def get_infos(project_id):
+    return metricController.get_infos(project_id)
+
+@metric_bp.route("/get-data/<project_id>", methods=['GET'])
+@token_required
+@can_access_project
+def get_data(project_id):
+    return metricController.get_data(project_id)
+
+@metric_bp.route("/get-ocurrences-by-code-smell/<project_id>/<code_smell>", methods=['GET'])
+@token_required
+@can_access_project
+def get_ocurrences_by_code_smell(project_id, code_smell):
+    return metricController.get_ocurrences_by_code_smell(project_id, code_smell)
+
+@metric_bp.route("/get-ocurrences-by-module/<project_id>/<path:module>", methods=['GET'])
+@token_required
+@can_access_project
+def get_ocurrences_by_module(project_id, module):
+    return metricController.get_ocurrences_by_module(project_id, module)

@@ -1,12 +1,8 @@
 from flask import request
 
-from src.middlewares.AuthMiddleware import AuthMiddleware
-
 from src.services.ProjectService import ProjectService
 from src.services.UserService import UserService
 from src.services.MetricService import MetricService
-
-auth_middleware = AuthMiddleware()
 
 class MetricController:
     def __init__(self):
@@ -14,17 +10,14 @@ class MetricController:
         self.metricsService = MetricService()
         self.projectService = ProjectService()
 
-    @auth_middleware
-    def get_infos(self, id, payload):
-        result = self.projectService.get_project_by_id(id)
+    def get_infos(self, project_id):
+        result = self.projectService.get_project_by_id(project_id)
         if not result:
             return {"message": "could not find project", "success": False}, 500
 
         return {'project-name': result['name'], 'message': 'ok'}, 200
 
-    @auth_middleware
-    def get_data(self, id, payload):
-        project_id = id 
+    def get_data(self, project_id):
         print(f"I will run in this project: {project_id}")
 
         result = self.projectService.get_project_by_id(project_id)
@@ -51,3 +44,23 @@ class MetricController:
             'treemap': treemap_data,
             'message': 'ok'
         }, 200
+
+    def get_ocurrences_by_code_smell(self, project_id, code_smell):
+        if not code_smell:
+            return {"message": "code smell is required", "success": False}, 400
+
+        result = self.metricsService.get_ocurrences_by_code_smell(project_id, code_smell)
+        if not result:
+            return {"message": "could not find code smell", "success": False}, 500
+
+        return {'code_smell': code_smell, 'ocurrences': result, 'message': 'ok'}, 200
+
+    def get_ocurrences_by_module(self, project_id, module):
+        if not module:
+            return {"message": "module is required", "success": False}, 400
+
+        result = self.metricsService.get_ocurrences_by_module(project_id, module)
+        if not result:
+            return {"message": "could not find module", "success": False}, 500
+
+        return {'module': module, 'ocurrences': result, 'message': 'ok'}, 200
