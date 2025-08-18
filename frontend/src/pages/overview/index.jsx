@@ -112,7 +112,7 @@ export default function Overview() {
       <div className={styles.summaryGrid}>
         <div 
           className={`${styles.summaryCard} ${
-            qualityScore > 85 ? styles.qualityGood : 
+            qualityScore > 75 ? styles.qualityGood : 
             qualityScore > 50 ? styles.qualityMedium : 
             styles.qualityPoor
           }`}

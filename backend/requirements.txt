@@ -6,3 +6,4 @@ pyjwt
 pymongo
 GitPython
 astroid
+bcrypt
