@@ -153,7 +153,7 @@ class MetricService:
         if not (self.CLONE_DIRECTORY and self.project_path and self.target_folder):
             raise Exception("Could not load env variables")
 
-        queue = [os.path.join(self.CLONE_DIRECTORY, self.project_path, self.target_folder)]
+        queue = [os.path.join(self.CLONE_DIRECTORY, self.project_path)]
         while queue:
             current_path = queue.pop(0)
             if current_path.endswith('.py'):
