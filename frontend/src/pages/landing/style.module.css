@@ -67,5 +67,52 @@ form {
     font-weight: 500;
     font-size: 1.1rem;
 
-    border: none
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.submit:hover {
+    background-color: rgb(110, 90, 220);
+}
+
+.submit:disabled {
+    background-color: rgb(180, 180, 200);
+    cursor: not-allowed;
+}
+
+.success {
+    background-color: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    padding: 1.5rem;
+    text-align: center;
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.successMessage {
+    color: rgb(25, 135, 84);
+    font-size: 1.2rem;
+    font-weight: 500;
+}
+
+.continueButton {
+    background-color: rgb(25, 135, 84);
+    color: white;
+    border: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.continueButton:hover {
+    background-color: rgb(20, 120, 74);
 }

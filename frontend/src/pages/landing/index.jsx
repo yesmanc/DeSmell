@@ -1,7 +1,6 @@
 import React, { useActionState } from 'react'
 import styles from './style.module.css'
 import clip from '/clip.svg'
-import FileBrowser from '../../components/FileBrowser'
 import { useNavigate } from 'react-router-dom'
 
 const VITE_API_URL = import.meta.env.VITE_API_URL
@@ -33,27 +32,72 @@ export default function Landing() {
       )}
 
       {state && state.success && (
-        <FileBrowser folders={state.dirs} projectId={state.projectId} />
+        <div className={styles.success}>
+          <div className={styles.successMessage}>
+            Repository imported successfully!
+          </div>
+          <button 
+            className={styles.continueButton}
+            onClick={() => navigate(`/dashboard/${state.projectId}/overview`)}
+          >
+            Continue to Dashboard
+          </button>
+        </div>
       )}
     </div>
   )
 }
 
 const submitForm = async (previous, formData) => {
-  const token = localStorage.getItem('token')
-  const response = await fetch(`${VITE_API_URL}/project/clone-repo`, {
-    method: 'POST',
-    body: JSON.stringify({
-      "url": formData.get('url'),
-    }),
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
+  try {
+    const token = localStorage.getItem('token')
+    // First clone the repository
+    const cloneResponse = await fetch(`${VITE_API_URL}/project/clone-repo`, {
+      method: 'POST',
+      body: JSON.stringify({
+        "url": formData.get('url'),
+      }),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    })
+
+    if (!cloneResponse.ok) {
+      const errorData = await cloneResponse.json().catch(() => ({}))
+      throw new Error(errorData.message || 'Failed to import repository')
     }
-  })
 
-  if (!response.ok)
-    throw new Error('Failed to submit form')
-
-  return response.json()
+    const cloneData = await cloneResponse.json()
+    
+    // Then immediately select the current directory '.'
+    const selectResponse = await fetch(`${VITE_API_URL}/project/select-folder`, {
+      method: 'POST',
+      body: JSON.stringify({
+        "folder": ".",
+        "projectId": cloneData.projectId,
+      }),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    })
+    
+    if (!selectResponse.ok) {
+      const errorData = await selectResponse.json().catch(() => ({}))
+      throw new Error(errorData.message || 'Failed to select folder')
+    }
+    
+    // Return success with project ID
+    return { 
+      success: true,
+      projectId: cloneData.projectId
+    }
+  } catch (error) {
+    console.error('Error importing repository:', error)
+    return {
+      success: false,
+      message: error.message || 'Failed to import repository'
+    }
+  }
 }
