@@ -30,12 +30,13 @@ class MetricService:
 
     def run_linter(self):
         try:
+            print('Running pylint on project at:', f"./{self.CLONE_DIRECTORY}/{self.project_path}/{self.target_folder}")
             output_stream = StringIO()
             old_sysout = sys.stdout
             sys.stdout = output_stream
             reporter = JSON2Reporter()
             pylint_args = [
-                '--rcfile=./src/services/pylintrc',
+                '--rcfile=./src/services/pylintrc', 
                 '--enable-all-extensions', 
                 '--output-format=json',
                 f"./{self.CLONE_DIRECTORY}/{self.project_path}/{self.target_folder}",
@@ -58,7 +59,7 @@ class MetricService:
             return True
 
         except Exception as e:
-            print(f'Error running pylint: {e}')
+            print(f'Error running pylint: {e}', file=old_sysout)
             return False
 
     def get_size_metrics(self):

@@ -5,9 +5,12 @@ export default function Treemap({
   data, 
   className = '', 
   showColorbar = true,
+  minRatio = 0,       // Minimum ratio for color scale (good)
+  maxRatio = 0.1,     // Maximum ratio for color scale (bad)
   colorScale = [
-    [0, 'rgb(0, 90, 181)'], // Blue for good (low code smell density)
-    [1, 'rgb(220, 50, 32)']  // Yellow for bad (high code smell density)
+    [0, 'rgb(0, 107, 164)'],     // Blue for good (low code smell density)
+    [0.5, 'rgb(255, 255, 191)'], // Light yellow/beige for medium code smell density
+    [1, 'rgb(214, 96, 77)']      // Orange-red for bad (high code smell density) 
   ]
 }) {
   if (!data || !Array.isArray(data) || data.length === 0) {
@@ -63,8 +66,13 @@ export default function Treemap({
     return codeSmells / lines
   })
 
-  const maxRatio = Math.max(...codeSmellRatios)
-  const minRatio = Math.min(...codeSmellRatios)
+  // Use the provided min and max values for the fixed scale
+  // These are already defined as props with defaults: minRatio = 0, maxRatio = 0.1
+  
+  // Clamp values to the fixed range for color mapping
+  const clampedRatios = codeSmellRatios.map(ratio => 
+    Math.min(Math.max(ratio, minRatio), maxRatio)
+  )
 
   const treemapConfig = {
     type: 'treemap',
@@ -75,13 +83,19 @@ export default function Treemap({
     text: hoverText,
     hoverinfo: 'text',
     marker: {
-      colors: codeSmellRatios,
+      colors: clampedRatios,
       colorscale: colorScale,
       showscale: showColorbar,
+      cmin: minRatio,
+      cmax: maxRatio,
       colorbar: showColorbar ? {
         title: 'Code Smell Density',
-        tickvals: [minRatio, maxRatio],
-        ticktext: ['Good', 'Bad'],
+        tickvals: [minRatio, maxRatio/2, maxRatio],
+        ticktext: [
+          `Good (${(minRatio * 100).toFixed(0)}%)`, 
+          `Medium (${(maxRatio/2 * 100).toFixed(1)}%)`, 
+          `Bad (${(maxRatio * 100).toFixed(0)}%+)`
+        ],
         thickness: 15,
       } : undefined,
       line: {
