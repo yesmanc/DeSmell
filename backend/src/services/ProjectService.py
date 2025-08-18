@@ -47,7 +47,8 @@ class ProjectService:
         result = self.collection.insert_one({
             'path': folder_name,
             'name': project_name,
-            'user_id': user_id
+            'user_id': user_id,
+            'active': False,
         })
 
         return str(result.inserted_id)

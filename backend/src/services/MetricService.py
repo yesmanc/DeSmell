@@ -33,7 +33,6 @@ class MetricService:
             output_stream = StringIO()
             old_sysout = sys.stdout
             sys.stdout = output_stream
-
             reporter = JSON2Reporter()
             pylint_args = [
                 '--rcfile=./src/services/pylintrc',
@@ -44,7 +43,6 @@ class MetricService:
             Run(pylint_args, reporter=reporter, exit=False)
 
             sys.stdout = old_sysout
-
             json_output = output_stream.getvalue()
             json_output = json.loads(json_output)
 
@@ -52,7 +50,8 @@ class MetricService:
             for item in json_output:
                 item['project_id'] = self.project_id
 
-            self.save_metrics(json_output, 'metrics')
+            if json_output:
+                self.save_metrics(json_output, 'metrics')
             self.get_raw_metrics()
 
             print('Pylint run was successful')
@@ -189,7 +188,7 @@ class MetricService:
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):
                 class_count += 1
-            elif isinstance(node, ast.FunctionDef):
+            elif isinstance(node, ast.FunctionDef) or isinstance(node, ast.AsyncFunctionDef):
                 function_count += 1
 
         self.save_metrics([{
