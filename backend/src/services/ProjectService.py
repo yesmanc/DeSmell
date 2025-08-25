@@ -35,7 +35,7 @@ class ProjectService:
         try:
             result = self.collection.find_one(
                 {'_id': ObjectId(project_id)},
-            {'path': 1, 'target_folder': 1, 'name': 1}
+            {'path': 1, 'target_folder': 1, 'name': 1, 'quality_constants': 1}
             )
             return result
         except Exception as e:
@@ -43,12 +43,36 @@ class ProjectService:
             print(f'Error: {e}')
             return None
 
-    def create_project(self, folder_name, project_name, user_id):
+    def create_project(self, folder_name, project_name, user_id, quality_constants=None):
+        """
+        Create a new project with quality metric constants.
+        
+        Args:
+            folder_name (str): The folder name for the project
+            project_name (str): The name of the project
+            user_id (str): The ID of the user who owns the project
+            quality_constants (dict, optional): Constants for quality metrics calculation
+            
+        Returns:
+            str: The ID of the newly created project
+        """
+        # Default quality metric constants if not provided
+        if quality_constants is None:
+            quality_constants = {
+                'issues_weight': 0.6,
+                'class_size_weight': 0.25,
+                'function_size_weight': 0.15,
+                'issues_factor': 0.01,
+                'class_size_factor': 0.005,
+                'function_size_factor': 0.003
+            }
+            
         result = self.collection.insert_one({
             'path': folder_name,
             'name': project_name,
             'user_id': user_id,
             'active': False,
+            'quality_constants': quality_constants
         })
 
         return str(result.inserted_id)
@@ -104,6 +128,30 @@ class ProjectService:
             print(f'Error: {e}')
             return False
 
+    def update_quality_constants(self, project_id, quality_constants):
+        """
+        Update the quality metric constants for a specific project.
+        
+        Args:
+            project_id (str): The ID of the project to update
+            quality_constants (dict): New constants for quality metrics calculation
+            
+        Returns:
+            bool: True if the update was successful, False otherwise
+        """
+        try:
+            result = self.collection.update_one(
+                {'_id': ObjectId(project_id)},
+                {'$set': {
+                    'quality_constants': quality_constants
+                }}
+            )
+            return result.modified_count > 0
+        except Exception as e:
+            print(f'Error type: {type(e).__name__}')
+            print(f'Error: {e}')
+            return False
+    
     def delete_project(self, project_id, user_id):
         """
         Delete a project if it belongs to the user.

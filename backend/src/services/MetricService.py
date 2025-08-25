@@ -280,3 +280,89 @@ class MetricService:
         cursor = self.collection.aggregate(pipeline)
         result = list(cursor)
         return result
+        
+    def calculate_quality_metrics(self):
+        """
+        Calculate quality metrics based on code smells, lines of code, classes, and functions.
+        Uses project-specific constants for the calculation.
+        Returns a dictionary with quality score and related metrics.
+        """
+        import math
+        from src.services.ProjectService import ProjectService
+        
+        # Get raw metrics
+        raw_metrics = self.get_size_metrics()
+        if not raw_metrics:
+            return {
+                "quality_score": 100,
+                "avg_lines_per_function": 0,
+                "avg_lines_per_class": 0,
+                "issues_density": 0,
+                "duplicated_code_percentage": 0
+            }
+        
+        # Get project-specific quality constants
+        project_service = ProjectService()
+        project_data = project_service.get_project_by_id(self.project_id)
+        
+        # Default constants if not defined in the project
+        quality_constants = project_data.get('quality_constants', {
+            'issues_weight': 0.6,
+            'class_size_weight': 0.25,
+            'function_size_weight': 0.15,
+            'issues_factor': 0.01,
+            'class_size_factor': 0.005,
+            'function_size_factor': 0.003
+        }) if project_data else {
+            'issues_weight': 0.6,
+            'class_size_weight': 0.25,
+            'function_size_weight': 0.15,
+            'issues_factor': 0.01,
+            'class_size_factor': 0.005,
+            'function_size_factor': 0.003
+        }
+        
+        total_lines = raw_metrics[0]
+        total_classes = raw_metrics[1]
+        total_functions = raw_metrics[2]
+        
+        # Get total code smells
+        pipeline = [
+            {"$match": {
+                "project_id": self.project_id,
+            }},
+            {"$count": "total"}
+        ]
+        
+        cursor = self.collection.aggregate(pipeline)
+        result = list(cursor)
+        total_code_smells = result[0]["total"] if result else 0
+        
+        # Calculate metrics
+        issues_density = (total_code_smells / total_lines) * 100 if total_lines > 0 else 0
+        avg_lines_per_class = total_lines / total_classes if total_classes > 0 else 0
+        avg_lines_per_function = total_lines / total_functions if total_functions > 0 else 0
+        
+        # Calculate quality score using project-specific constants
+        issues_score = math.exp(-quality_constants['issues_factor'] * issues_density)
+        class_size_score = math.exp(-quality_constants['class_size_factor'] * avg_lines_per_class)
+        function_size_score = math.exp(-quality_constants['function_size_factor'] * avg_lines_per_function)
+        
+        quality_score = round((
+            issues_score * quality_constants['issues_weight'] +
+            class_size_score * quality_constants['class_size_weight'] +
+            function_size_score * quality_constants['function_size_weight']
+        ) * 100)
+        
+        # In the future, implement code duplication detection
+        duplicated_code_percentage = 0
+        
+        # Include the constants used for calculation in the response
+        return {
+            "quality_score": quality_score,
+            "avg_lines_per_function": round(avg_lines_per_function),
+            "avg_lines_per_class": round(avg_lines_per_class),
+            "issues_density": round(issues_density, 2),
+            "duplicated_code_percentage": duplicated_code_percentage,
+            "constants_used": quality_constants
+        }

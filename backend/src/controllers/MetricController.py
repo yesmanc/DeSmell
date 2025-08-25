@@ -37,11 +37,14 @@ class MetricController:
         modules = self.metricsService.calculate_most_problematic_modules()
         raw_metrics = self.metricsService.get_size_metrics()
         treemap_data = self.metricsService.get_treemap_data()
+        quality_metrics = self.metricsService.calculate_quality_metrics()
+        
         return {
             'code_smells': code_smells, 
             'modules': modules,
             'raw': raw_metrics,
             'treemap': treemap_data,
+            'quality_metrics': quality_metrics,
             'message': 'ok'
         }, 200
 

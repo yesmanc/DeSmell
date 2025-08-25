@@ -17,11 +17,16 @@ class ProjectController:
     def clone(self):
         """
         This route clones a repo from Github or Gitlab.
+        Optional quality_constants can be provided to customize metrics calculation.
         """
         body = request.get_json()
         folder_name = self.gitService.clone_repository(body['url'])
         project_name = self.gitService.get_project_name(folder_name)
-        project_id = self.projectService.create_project(folder_name, project_name, g.user_id)
+        
+        # Check if quality constants are provided in the request
+        quality_constants = body.get('quality_constants')
+        
+        project_id = self.projectService.create_project(folder_name, project_name, g.user_id, quality_constants)
         dirs = self.gitService.get_directory_structure(folder_name)
         return {"message": "ok", "dirs": dirs, "projectId": project_id, "success": True}, 200
 
@@ -113,6 +118,46 @@ class ProjectController:
             
         except Exception as e:
             print(f"Error deleting project: {e}")
+            import traceback
+            traceback.print_exc()
+            return {"message": "Internal server error", "success": False}, 500
+    
+    def update_quality_constants(self, project_id):
+        """
+        Update the quality metric constants for a specific project.
+        """
+        try:
+            # Check if user owns this project
+            if not self.projectService.is_project_owned_by_user(project_id, g.user_id):
+                return {"message": "Unauthorized access to project", "success": False}, 403
+                
+            body = request.get_json()
+            quality_constants = body.get('quality_constants')
+            
+            if not quality_constants:
+                return {"message": "Quality constants are required", "success": False}, 400
+                
+            # Validate required fields in quality constants
+            required_fields = ['issues_weight', 'class_size_weight', 'function_size_weight',
+                              'issues_factor', 'class_size_factor', 'function_size_factor']
+            
+            missing_fields = [field for field in required_fields if field not in quality_constants]
+            if missing_fields:
+                return {
+                    "message": f"Missing required fields: {', '.join(missing_fields)}",
+                    "success": False
+                }, 400
+                
+            # Update quality constants
+            success = self.projectService.update_quality_constants(project_id, quality_constants)
+            
+            if not success:
+                return {"message": "Failed to update quality constants", "success": False}, 500
+                
+            return {"message": "Quality constants updated successfully", "success": True}, 200
+            
+        except Exception as e:
+            print(f"Error updating quality constants: {e}")
             import traceback
             traceback.print_exc()
             return {"message": "Internal server error", "success": False}, 500

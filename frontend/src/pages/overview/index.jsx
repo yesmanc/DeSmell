@@ -56,10 +56,21 @@ export default function Overview() {
     );
   };
 
-  const qualityScore = Math.round(calculateQualityScore() * 100);
-  const avgLinesPerFunction = totalFunctions > 0 ? (totalLines / totalFunctions).toFixed(0) : 0;
-  const avgLinesPerClass = totalClasses > 0 ? (totalLines / totalClasses).toFixed(0) : 0;
-  const duplicatedCodePercentage = 0; // Placeholder - you'll need to add this data from backend
+  // Use backend quality metrics if available, otherwise calculate locally
+  const qualityMetrics = data["quality_metrics"] || {};
+  const qualityScore = qualityMetrics.quality_score !== undefined 
+    ? qualityMetrics.quality_score 
+    : Math.round(calculateQualityScore() * 100);
+  
+  const avgLinesPerFunction = qualityMetrics.avg_lines_per_function !== undefined 
+    ? qualityMetrics.avg_lines_per_function 
+    : (totalFunctions > 0 ? (totalLines / totalFunctions).toFixed(0) : 0);
+  
+  const avgLinesPerClass = qualityMetrics.avg_lines_per_class !== undefined 
+    ? qualityMetrics.avg_lines_per_class 
+    : (totalClasses > 0 ? (totalLines / totalClasses).toFixed(0) : 0);
+  
+  const duplicatedCodePercentage = qualityMetrics.duplicated_code_percentage || 0;
 
   // Modal handlers
   const openModal = (type, title, modalData) => {
