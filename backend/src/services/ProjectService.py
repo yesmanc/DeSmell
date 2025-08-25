@@ -37,6 +37,16 @@ class ProjectService:
                 {'_id': ObjectId(project_id)},
             {'path': 1, 'target_folder': 1, 'name': 1, 'quality_constants': 1}
             )
+            
+            if result:
+                # Convert MongoDB document to fully serializable dictionary
+                serializable_result = {}
+                for key, value in result.items():
+                    if key == '_id':
+                        serializable_result[key] = str(value)
+                    else:
+                        serializable_result[key] = value
+                return serializable_result
             return result
         except Exception as e:
             print(f'Error type: {type(e).__name__}')

@@ -37,6 +37,11 @@ def get_file_content(project_id):
 def delete_project(project_id):
     return projectController.delete_project(project_id)
 
+@project_bp.route("/<project_id>/quality-constants", methods=["GET"])
+@token_required
+def get_quality_constants(project_id):
+    return projectController.get_quality_constants(project_id)
+
 @project_bp.route("/<project_id>/quality-constants", methods=["PUT"])
 @token_required
 def update_quality_constants(project_id):

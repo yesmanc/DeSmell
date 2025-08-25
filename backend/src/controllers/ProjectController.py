@@ -122,19 +122,72 @@ class ProjectController:
             traceback.print_exc()
             return {"message": "Internal server error", "success": False}, 500
     
+    def get_quality_constants(self, project_id):
+        """
+        Get the quality metric constants for a specific project.
+        """
+        try:
+            print(f"GET quality constants for project {project_id}")
+            
+            # Check if user owns this project
+            if not self.projectService.is_project_owned_by_user(project_id, g.user_id):
+                print(f"Unauthorized access to project {project_id} by user {g.user_id}")
+                return {"message": "Unauthorized access to project", "success": False}, 403
+                
+            # Get project data including quality constants
+            project = self.projectService.get_project_by_id(project_id)
+            
+            if not project:
+                print(f"Project {project_id} not found")
+                return {"message": "Project not found", "success": False}, 404
+            
+            # Get quality constants or use default values
+            quality_constants = project.get('quality_constants', {
+                'issues_weight': 0.6,
+                'class_size_weight': 0.25,
+                'function_size_weight': 0.15,
+                'issues_factor': 0.01,
+                'class_size_factor': 0.005,
+                'function_size_factor': 0.003
+            })
+            
+            print(f"Retrieved quality constants: {quality_constants}")
+            
+            response = {
+                "message": "Quality constants retrieved successfully", 
+                "success": True, 
+                "quality_constants": quality_constants
+            }
+            
+            print(f"Sending response: {response}")
+            
+            return response, 200
+            
+        except Exception as e:
+            print(f"Error getting quality constants: {e}")
+            import traceback
+            traceback.print_exc()
+            return {"message": "Internal server error", "success": False}, 500
+    
     def update_quality_constants(self, project_id):
         """
         Update the quality metric constants for a specific project.
         """
         try:
+            print(f"PUT quality constants for project {project_id}")
+            
             # Check if user owns this project
             if not self.projectService.is_project_owned_by_user(project_id, g.user_id):
+                print(f"Unauthorized access to project {project_id} by user {g.user_id}")
                 return {"message": "Unauthorized access to project", "success": False}, 403
                 
             body = request.get_json()
+            print(f"Request body: {body}")
+            
             quality_constants = body.get('quality_constants')
             
             if not quality_constants:
+                print("Missing quality_constants in request body")
                 return {"message": "Quality constants are required", "success": False}, 400
                 
             # Validate required fields in quality constants
@@ -143,17 +196,22 @@ class ProjectController:
             
             missing_fields = [field for field in required_fields if field not in quality_constants]
             if missing_fields:
+                print(f"Missing fields in quality constants: {missing_fields}")
                 return {
                     "message": f"Missing required fields: {', '.join(missing_fields)}",
                     "success": False
                 }, 400
-                
+            
+            print(f"Updating quality constants: {quality_constants}")
+            
             # Update quality constants
             success = self.projectService.update_quality_constants(project_id, quality_constants)
             
             if not success:
+                print("Failed to update quality constants")
                 return {"message": "Failed to update quality constants", "success": False}, 500
                 
+            print("Quality constants updated successfully")
             return {"message": "Quality constants updated successfully", "success": True}, 200
             
         except Exception as e:
