@@ -46,6 +46,10 @@ export default function Dashboard() {
           <NavLink to={`/dashboard/${projectId}/modules`} className={({ isActive }) => isActive ? styles.active : ''}>
             MODULES
           </NavLink>
+          
+          <NavLink to={`/dashboard/${projectId}/quality-settings`} className={({ isActive }) => isActive ? styles.active : ''}>
+            QUALITY SETTINGS
+          </NavLink>
         </nav>
       </header>
       {pylintData.loading ? <h1>Loading</h1> : pylintData.data && <Outlet context={{ 'data': pylintData.data, 'project': projectData.data }} />}

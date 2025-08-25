@@ -5,6 +5,7 @@ import Overview from './pages/overview'
 import Modules from './pages/modules'
 import Login from './pages/authentication'
 import Projects from './pages/projects'
+import QualitySettings from './pages/quality-settings'
 
 const App = () => {
   return (
@@ -16,6 +17,7 @@ const App = () => {
           <Route index element={<Navigate to="overview" replace />} />
           <Route path="overview" element={<Overview />} />
           <Route path="modules" element={<Modules />} />
+          <Route path="quality-settings" element={<QualitySettings />} />
         </Route>
         <Route path="/projects" element={<Projects />} />
       </Routes>
