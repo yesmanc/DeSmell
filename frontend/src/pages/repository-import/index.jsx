@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom'
 const VITE_API_URL = import.meta.env.VITE_API_URL
 let navigate = undefined
 
-export default function Landing() {
+export default function RepositoryImport() {
   navigate = useNavigate()
   const [state, action, isPending] = useActionState(submitForm, undefined)
 
