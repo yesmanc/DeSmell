@@ -212,5 +212,5 @@ export default function Projects() {
 };
 
 const onClickButton = (e) => {
-  navigate('/')
+  navigate('/repository-import')
 }

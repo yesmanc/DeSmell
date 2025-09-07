@@ -11,7 +11,7 @@ const App = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<RepositoryImport />} />
+        <Route path="/repository-import" element={<RepositoryImport />} />
         <Route path="/auth" element={<Login />} />
         <Route path="/dashboard/:projectId" element={<Dashboard />}>
           <Route index element={<Navigate to="overview" replace />} />
