@@ -1,11 +1,14 @@
-import { useOutletContext } from 'react-router-dom'
+import { useOutletContext, useParams } from 'react-router-dom'
 import { useState, useRef, useEffect } from 'react'
 import styles from './style.module.css'
 import Modal from '../../components/Modal'
 import OccurrencesList from '../../components/OccurrencesList'
 
+const VITE_API_URL = import.meta.env.VITE_API_URL
+
 export default function Modules() {
     const { data } = useOutletContext()
+    const { projectId } = useParams()
     const [showTooltip, setShowTooltip] = useState(false)
     const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 })
     const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' })
@@ -14,6 +17,14 @@ export default function Modules() {
         type: null, 
         identifier: null, 
         title: '' 
+    })
+    const [qualityConstants, setQualityConstants] = useState({
+        issues_weight: 0.6,
+        class_size_weight: 0.25,
+        function_size_weight: 0.15,
+        issues_factor: 0.01,
+        class_size_factor: 0.005,
+        function_size_factor: 0.003
     })
     const helpButtonRef = useRef(null)
     
@@ -32,6 +43,58 @@ export default function Modules() {
     const handleMouseLeave = () => {
         setShowTooltip(false)
     }
+    
+    // Function to calculate quality score using the same formula as the backend
+    const calculateModuleQualityScore = (module) => {
+        if (!module || module.num_lines === 0) return 100;
+        
+        // Calculate metrics
+        const issuesDensity = (module.count / module.num_lines) * 100;
+        const avgLinesPerClass = module.num_classes > 0 ? module.num_lines / module.num_classes : 0;
+        const avgLinesPerFunction = module.num_functions > 0 ? module.num_lines / module.num_functions : 0;
+        
+        // Calculate partial scores using exponential functions
+        const issuesScore = Math.exp(-qualityConstants.issues_factor * issuesDensity);
+        const classSizeScore = Math.exp(-qualityConstants.class_size_factor * avgLinesPerClass);
+        const functionSizeScore = Math.exp(-qualityConstants.function_size_factor * avgLinesPerFunction);
+        
+        // Calculate weighted score
+        return Math.round((
+            issuesScore * qualityConstants.issues_weight +
+            classSizeScore * qualityConstants.class_size_weight +
+            functionSizeScore * qualityConstants.function_size_weight
+        ) * 100);
+    };
+
+    // Fetch quality constants when component mounts
+    useEffect(() => {
+        const fetchQualityConstants = async () => {
+            try {
+                const response = await fetch(`${VITE_API_URL}/project/${projectId}/quality-constants`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch quality constants: ${response.status}`);
+                }
+
+                const data = await response.json();
+                if (data.success && data.quality_constants) {
+                    setQualityConstants(data.quality_constants);
+                }
+            } catch (error) {
+                console.error('Error fetching quality constants:', error);
+            }
+        };
+
+        if (projectId) {
+            fetchQualityConstants();
+        }
+    }, [projectId]);
 
     const handleModuleClick = (modulePath, fileName) => {
         setOccurrencesState({
@@ -89,10 +152,8 @@ export default function Modules() {
                     bValue = b.num_lines || 0
                     break
                 case 'qualityScore':
-                    const aScore = a.num_lines > 0 ? Math.max(0, 100 - Math.round((a.count*10 / a.num_lines) * 100)) : 100
-                    const bScore = b.num_lines > 0 ? Math.max(0, 100 - Math.round((b.count*10 / b.num_lines) * 100)) : 100
-                    aValue = aScore
-                    bValue = bScore
+                    aValue = calculateModuleQualityScore(a);
+                    bValue = calculateModuleQualityScore(b);
                     break
                 default:
                     return 0
@@ -198,16 +259,16 @@ export default function Modules() {
                             {(() => {
                                 const qualityRanges = {
                                     excellent: sortedData.filter(m => {
-                                        const score = m.num_lines > 0 ? Math.max(0, 100 - Math.round((m.count*10 / m.num_lines) * 100)) : 100
-                                        return score >= 80
+                                        const score = calculateModuleQualityScore(m);
+                                        return score >= 80;
                                     }).length,
                                     good: sortedData.filter(m => {
-                                        const score = m.num_lines > 0 ? Math.max(0, 100 - Math.round((m.count*10 / m.num_lines) * 100)) : 100
-                                        return score >= 60 && score < 80
+                                        const score = calculateModuleQualityScore(m);
+                                        return score >= 60 && score < 80;
                                     }).length,
                                     needsWork: sortedData.filter(m => {
-                                        const score = m.num_lines > 0 ? Math.max(0, 100 - Math.round((m.count*10 / m.num_lines) * 100)) : 100
-                                        return score < 60
+                                        const score = calculateModuleQualityScore(m);
+                                        return score < 60;
                                     }).length
                                 }
                                 return (
@@ -387,13 +448,15 @@ export default function Modules() {
                                                 <div className={styles.tooltipContent}>
                                                     <strong>Quality Score Formula:</strong><br/>
                                                     <span className={styles.mathFormula}>
-                                                        (1 − 
-                                                        <span className={styles.fraction}>
-                                                            <span className={styles.numerator}>Code Smells · 10</span>
-                                                            <span className={styles.denominator}>Lines of Code</span>
-                                                        </span>
+                                                        Quality Score = (
+                                                        {qualityConstants.issues_weight} · e<sup>-{qualityConstants.issues_factor} · IssuesDensity</sup> + 
+                                                        {qualityConstants.class_size_weight} · e<sup>-{qualityConstants.class_size_factor} · AvgLinesPerClass</sup> + 
+                                                        {qualityConstants.function_size_weight} · e<sup>-{qualityConstants.function_size_factor} · AvgLinesPerFunction</sup>
                                                         ) · 100
                                                     </span>
+                                                    <p className={styles.tooltipNote}>
+                                                        These constants can be customized in the Quality Settings page.
+                                                    </p>
                                                 </div>
                                             </div>
                                         )}
@@ -408,8 +471,8 @@ export default function Modules() {
                                 const nameModule = name.split('/')
                                 const fileName = nameModule[nameModule.length - 1]
                                 
-                                // Calculate quality score (inverse of code smells per line)
-                                const qualityScore = num_lines > 0 ? Math.max(0, 100 - Math.round((count*10 / num_lines) * 100)) : 100
+                                // Calculate quality score using project constants
+                                const qualityScore = calculateModuleQualityScore(module)
                                 
                                 return (
                                     <div 
