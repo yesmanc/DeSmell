@@ -230,6 +230,13 @@
   color: #0f172a;
   margin: 0 0 0.125rem 0;
   font-size: 0.875rem;
+}
+
+.listTitleCapitalized {
+  font-weight: 500;
+  color: #0f172a;
+  margin: 0 0 0.125rem 0;
+  font-size: 0.875rem;
   text-transform: capitalize;
 }
 

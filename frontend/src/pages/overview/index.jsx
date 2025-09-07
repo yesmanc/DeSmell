@@ -191,7 +191,7 @@ export default function Overview() {
                   <div key={name} className={styles.listItem}>
                     <div className={styles.listRank}>{index + 1}</div>
                     <div className={styles.listContent}>
-                      <p className={styles.listTitle}>{name.replaceAll('-', ' ')}</p>
+                      <p className={styles.listTitleCapitalized}>{name.replaceAll('-', ' ')}</p>
                     </div>
                     <div className={`${styles.listBadge} ${count > 10 ? styles.badgeHigh : count > 5 ? styles.badgeMedium : styles.badgeLow}`}>
                       {count}

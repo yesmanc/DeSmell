@@ -133,7 +133,7 @@ export default function OccurrencesList({ type, identifier, title }) {
               rel="noopener noreferrer"
               href={codeSmellExternalLink[occurrences[0].symbol]}
             >
-              Access External Content
+              Access Antipattern Description
               <svg
                 className={styles.externalLinkIcon}
                 xmlns="http://www.w3.org/2000/svg"
