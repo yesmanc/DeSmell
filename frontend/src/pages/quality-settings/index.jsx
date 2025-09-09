@@ -34,6 +34,14 @@ export default function QualitySettings() {
     avg_lines_per_class: {
       good: 100,    // < 100 lines is good
       medium: 200   // 100-200 lines is medium, >200 is poor
+    },
+    treemap_density: {
+      good: 0.02,   // < 2% code smell density is good (green)
+      medium: 0.05  // 2-5% code smell density is medium (yellow), >5% is poor (red)
+    },
+    treemap_total_smells: {
+      good: 5,      // < 5 total code smells is good (green)
+      medium: 15    // 5-15 total code smells is medium (yellow), >15 is poor (red)
     }
   });
 
@@ -74,7 +82,11 @@ export default function QualitySettings() {
         if (thresholdsResponse.ok) {
           const thresholdsData = await thresholdsResponse.json();
           if (thresholdsData.success && thresholdsData.quality_thresholds) {
-            setThresholds(thresholdsData.quality_thresholds);
+            // Merge with default thresholds to ensure all properties exist
+            setThresholds(prevThresholds => ({
+              ...prevThresholds,
+              ...thresholdsData.quality_thresholds
+            }));
           }
         }
         
@@ -103,7 +115,7 @@ export default function QualitySettings() {
     setThresholds({
       ...thresholds,
       [metric]: {
-        ...thresholds[metric],
+        ...(thresholds[metric] || {}),
         [level]: parseFloat(value)
       }
     });
@@ -127,6 +139,11 @@ export default function QualitySettings() {
 
     // Validate thresholds
     for (const [metric, values] of Object.entries(thresholds)) {
+      // Skip validation if values are undefined or incomplete
+      if (!values || typeof values.good === 'undefined' || typeof values.medium === 'undefined') {
+        continue;
+      }
+      
       if (metric === 'quality_score') {
         // For quality score: good > medium (higher is better)
         if (values.good <= values.medium) {
@@ -502,6 +519,70 @@ export default function QualitySettings() {
                   onChange={(e) => handleThresholdChange('avg_lines_per_class', 'medium', e.target.value)} 
                 />
                 <p className={styles.hint}>Above this many lines is poor</p>
+              </div>
+            </div>
+          </div>
+
+                    <div className={styles.thresholdGroup}>
+            <h3>Treemap Code Smell Density</h3>
+            <div className={styles.thresholdInputs}>
+              <div className={styles.formGroup}>
+                <label htmlFor="treemap_density_good">Good Threshold (%)</label>
+                <input 
+                  id="treemap_density_good"
+                  type="number" 
+                  step="0.01" 
+                  min="0" 
+                  max="1"
+                  value={(thresholds.treemap_density?.good || 0.02) * 100} 
+                  onChange={(e) => handleThresholdChange('treemap_density', 'good', e.target.value / 100)} 
+                />
+                <p className={styles.hint}>Less than this % code smell density is good (green)</p>
+              </div>
+              <div className={styles.formGroup}>
+                <label htmlFor="treemap_density_medium">Medium Threshold (%)</label>
+                <input 
+                  id="treemap_density_medium"
+                  type="number" 
+                  step="0.01" 
+                  min="0" 
+                  max="1"
+                  value={(thresholds.treemap_density?.medium || 0.05) * 100} 
+                  onChange={(e) => handleThresholdChange('treemap_density', 'medium', e.target.value / 100)} 
+                />
+                <p className={styles.hint}>Above this % density is poor (red)</p>
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.thresholdGroup}>
+            <h3>Treemap Total Code Smells</h3>
+            <div className={styles.thresholdInputs}>
+              <div className={styles.formGroup}>
+                <label htmlFor="treemap_total_smells_good">Good Threshold</label>
+                <input 
+                  id="treemap_total_smells_good"
+                  type="number" 
+                  step="1" 
+                  min="1" 
+                  max="100"
+                  value={thresholds.treemap_total_smells?.good || 5} 
+                  onChange={(e) => handleThresholdChange('treemap_total_smells', 'good', e.target.value)} 
+                />
+                <p className={styles.hint}>Less than this total code smells is good (green)</p>
+              </div>
+              <div className={styles.formGroup}>
+                <label htmlFor="treemap_total_smells_medium">Medium Threshold</label>
+                <input 
+                  id="treemap_total_smells_medium"
+                  type="number" 
+                  step="1" 
+                  min="1" 
+                  max="100"
+                  value={thresholds.treemap_total_smells?.medium || 15} 
+                  onChange={(e) => handleThresholdChange('treemap_total_smells', 'medium', e.target.value)} 
+                />
+                <p className={styles.hint}>Above this total code smells is poor (red)</p>
               </div>
             </div>
           </div>

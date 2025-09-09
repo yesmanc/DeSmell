@@ -96,6 +96,14 @@ class ProjectService:
                 'avg_lines_per_class': {
                     'good': 100,    # < 100 lines is good
                     'medium': 200   # 100-200 lines is medium, >200 is poor
+                },
+                'treemap_density': {
+                    'good': 0.02,   # < 2% code smell density is good (green)
+                    'medium': 0.05  # 2-5% code smell density is medium (yellow), >5% is poor (red)
+                },
+                'treemap_total_smells': {
+                    'good': 5,      # < 5 total code smells is good (green)
+                    'medium': 15    # 5-15 total code smells is medium (yellow), >15 is poor (red)
                 }
             }
             

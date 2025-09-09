@@ -77,7 +77,9 @@ export default function Overview() {
     quality_score: { good: 75, medium: 50 },
     duplicated_code: { good: 5, medium: 15 },
     avg_lines_per_function: { good: 20, medium: 40 },
-    avg_lines_per_class: { good: 100, medium: 200 }
+    avg_lines_per_class: { good: 100, medium: 200 },
+    treemap_density: { good: 0.02, medium: 0.05 },
+    treemap_total_smells: { good: 5, medium: 15 }
   };
 
   // Helper function to get quality class based on thresholds
@@ -338,6 +340,10 @@ export default function Overview() {
               className={styles.treemapFixed}
               data={data["treemap"]} 
               showColorbar={true}
+              minRatio={0}
+              maxRatio={qualityThresholds.treemap_density?.medium || 0.05}
+              minAbsoluteSmells={0}
+              maxAbsoluteSmells={qualityThresholds.treemap_total_smells?.medium || 15}
             />
           </div>
         </div>

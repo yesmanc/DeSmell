@@ -256,6 +256,14 @@ class ProjectController:
                 'avg_lines_per_class': {
                     'good': 100,    # < 100 lines is good
                     'medium': 200   # 100-200 lines is medium, >200 is poor
+                },
+                'treemap_density': {
+                    'good': 0.02,   # < 2% code smell density is good (green)
+                    'medium': 0.05  # 2-5% code smell density is medium (yellow), >5% is poor (red)
+                },
+                'treemap_total_smells': {
+                    'good': 5,      # < 5 total code smells is good (green)
+                    'medium': 15    # 5-15 total code smells is medium (yellow), >15 is poor (red)
                 }
             })
             
@@ -299,7 +307,7 @@ class ProjectController:
                 return {"message": "Quality thresholds are required", "success": False}, 400
                 
             # Validate required fields in quality thresholds
-            required_metrics = ['quality_score', 'duplicated_code', 'avg_lines_per_function', 'avg_lines_per_class']
+            required_metrics = ['quality_score', 'duplicated_code', 'avg_lines_per_function', 'avg_lines_per_class', 'treemap_density', 'treemap_total_smells']
             
             missing_metrics = [metric for metric in required_metrics if metric not in quality_thresholds]
             if missing_metrics:
