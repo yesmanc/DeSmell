@@ -219,3 +219,118 @@ class ProjectController:
             import traceback
             traceback.print_exc()
             return {"message": "Internal server error", "success": False}, 500
+
+    def get_quality_thresholds(self, project_id):
+        """
+        Get the quality metric thresholds for a specific project.
+        """
+        try:
+            print(f"GET quality thresholds for project {project_id}")
+            
+            # Check if user owns this project
+            if not self.projectService.is_project_owned_by_user(project_id, g.user_id):
+                print(f"Unauthorized access to project {project_id} by user {g.user_id}")
+                return {"message": "Unauthorized access to project", "success": False}, 403
+                
+            # Get project data including quality thresholds
+            project = self.projectService.get_project_by_id(project_id)
+            
+            if not project:
+                print(f"Project {project_id} not found")
+                return {"message": "Project not found", "success": False}, 404
+            
+            # Get quality thresholds or use default values
+            quality_thresholds = project.get('quality_thresholds', {
+                'quality_score': {
+                    'good': 75,     # > 75% is good
+                    'medium': 50    # 50-75% is medium, <50% is poor
+                },
+                'duplicated_code': {
+                    'good': 5,      # < 5% is good
+                    'medium': 15    # 5-15% is medium, >15% is poor
+                },
+                'avg_lines_per_function': {
+                    'good': 20,     # < 20 lines is good
+                    'medium': 40    # 20-40 lines is medium, >40 is poor
+                },
+                'avg_lines_per_class': {
+                    'good': 100,    # < 100 lines is good
+                    'medium': 200   # 100-200 lines is medium, >200 is poor
+                }
+            })
+            
+            print(f"Retrieved quality thresholds: {quality_thresholds}")
+            
+            response = {
+                "message": "Quality thresholds retrieved successfully", 
+                "success": True, 
+                "quality_thresholds": quality_thresholds
+            }
+            
+            print(f"Sending response: {response}")
+            
+            return response, 200
+            
+        except Exception as e:
+            print(f"Error getting quality thresholds: {e}")
+            import traceback
+            traceback.print_exc()
+            return {"message": "Internal server error", "success": False}, 500
+    
+    def update_quality_thresholds(self, project_id):
+        """
+        Update the quality metric thresholds for a specific project.
+        """
+        try:
+            print(f"PUT quality thresholds for project {project_id}")
+            
+            # Check if user owns this project
+            if not self.projectService.is_project_owned_by_user(project_id, g.user_id):
+                print(f"Unauthorized access to project {project_id} by user {g.user_id}")
+                return {"message": "Unauthorized access to project", "success": False}, 403
+                
+            body = request.get_json()
+            print(f"Request body: {body}")
+            
+            quality_thresholds = body.get('quality_thresholds')
+            
+            if not quality_thresholds:
+                print("Missing quality_thresholds in request body")
+                return {"message": "Quality thresholds are required", "success": False}, 400
+                
+            # Validate required fields in quality thresholds
+            required_metrics = ['quality_score', 'duplicated_code', 'avg_lines_per_function', 'avg_lines_per_class']
+            
+            missing_metrics = [metric for metric in required_metrics if metric not in quality_thresholds]
+            if missing_metrics:
+                print(f"Missing metrics in quality thresholds: {missing_metrics}")
+                return {
+                    "message": f"Missing required metrics: {', '.join(missing_metrics)}",
+                    "success": False
+                }, 400
+                
+            # Validate that each metric has 'good' and 'medium' thresholds
+            for metric in required_metrics:
+                if 'good' not in quality_thresholds[metric] or 'medium' not in quality_thresholds[metric]:
+                    return {
+                        "message": f"Metric {metric} must have 'good' and 'medium' thresholds",
+                        "success": False
+                    }, 400
+            
+            print(f"Updating quality thresholds: {quality_thresholds}")
+            
+            # Update quality thresholds
+            success = self.projectService.update_quality_thresholds(project_id, quality_thresholds)
+            
+            if not success:
+                print("Failed to update quality thresholds")
+                return {"message": "Failed to update quality thresholds", "success": False}, 500
+                
+            print("Quality thresholds updated successfully")
+            return {"message": "Quality thresholds updated successfully", "success": True}, 200
+            
+        except Exception as e:
+            print(f"Error updating quality thresholds: {e}")
+            import traceback
+            traceback.print_exc()
+            return {"message": "Internal server error", "success": False}, 500

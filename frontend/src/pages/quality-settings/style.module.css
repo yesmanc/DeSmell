@@ -1,6 +1,5 @@
 /* Main container */
 .container {
-  min-height: 100vh;
   background-color: #fafafa;
   padding: 2rem;
   font-family: 'Inter', sans-serif;
@@ -288,4 +287,53 @@
 .infoNote svg {
   flex-shrink: 0;
   margin-top: 0.125rem;
+}
+
+/* Quality Thresholds Section */
+.thresholdGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 2rem;
+}
+
+.thresholdGroup {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.thresholdGroup h3 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  color: #0f172a;
+  font-weight: 600;
+  font-size: 1.125rem;
+}
+
+.thresholdInputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.thresholdInputs .formGroup {
+  margin-bottom: 0;
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 768px) {
+  .thresholdGrid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .thresholdInputs {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
 }

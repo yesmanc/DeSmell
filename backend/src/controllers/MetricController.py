@@ -39,12 +39,34 @@ class MetricController:
         treemap_data = self.metricsService.get_treemap_data()
         quality_metrics = self.metricsService.calculate_quality_metrics()
         
+        # Get project data again to include quality thresholds
+        project_data = self.projectService.get_project_by_id(project_id)
+        quality_thresholds = project_data.get('quality_thresholds', {
+            'quality_score': {
+                'good': 75,     # > 75% is good
+                'medium': 50    # 50-75% is medium, <50% is poor
+            },
+            'duplicated_code': {
+                'good': 5,      # < 5% is good
+                'medium': 15    # 5-15% is medium, >15% is poor
+            },
+            'avg_lines_per_function': {
+                'good': 20,     # < 20 lines is good
+                'medium': 40    # 20-40 lines is medium, >40 is poor
+            },
+            'avg_lines_per_class': {
+                'good': 100,    # < 100 lines is good
+                'medium': 200   # 100-200 lines is medium, >200 is poor
+            }
+        })
+        
         return {
             'code_smells': code_smells, 
             'modules': modules,
             'raw': raw_metrics,
             'treemap': treemap_data,
             'quality_metrics': quality_metrics,
+            'quality_thresholds': quality_thresholds,
             'message': 'ok'
         }, 200
 

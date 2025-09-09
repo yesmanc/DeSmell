@@ -46,3 +46,13 @@ def get_quality_constants(project_id):
 @token_required
 def update_quality_constants(project_id):
     return projectController.update_quality_constants(project_id)
+
+@project_bp.route("/<project_id>/quality-thresholds", methods=["GET"])
+@token_required
+def get_quality_thresholds(project_id):
+    return projectController.get_quality_thresholds(project_id)
+
+@project_bp.route("/<project_id>/quality-thresholds", methods=["PUT"])
+@token_required
+def update_quality_thresholds(project_id):
+    return projectController.update_quality_thresholds(project_id)

@@ -18,15 +18,34 @@ export default function QualitySettings() {
     class_size_factor: 0.005,
     function_size_factor: 0.003
   });
+  const [thresholds, setThresholds] = useState({
+    quality_score: {
+      good: 75,     // > 75% is good
+      medium: 50    // 50-75% is medium, <50% is poor
+    },
+    duplicated_code: {
+      good: 5,      // < 5% is good
+      medium: 15    // 5-15% is medium, >15% is poor
+    },
+    avg_lines_per_function: {
+      good: 20,     // < 20 lines is good
+      medium: 40    // 20-40 lines is medium, >40 is poor
+    },
+    avg_lines_per_class: {
+      good: 100,    // < 100 lines is good
+      medium: 200   // 100-200 lines is medium, >200 is poor
+    }
+  });
 
-  // Fetch current quality constants when component loads
+  // Fetch current quality constants and thresholds when component loads
   useEffect(() => {
-    const fetchConstants = async () => {
+    const fetchSettings = async () => {
       setLoading(true);
       try {
+        // Fetch quality constants
         console.log(`Fetching quality constants from: ${VITE_API_URL}/project/${projectId}/quality-constants`);
         
-        const response = await fetch(`${VITE_API_URL}/project/${projectId}/quality-constants`, {
+        const constantsResponse = await fetch(`${VITE_API_URL}/project/${projectId}/quality-constants`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
@@ -34,41 +53,43 @@ export default function QualitySettings() {
           }
         });
 
-        console.log('Response status:', response.status);
-        const responseText = await response.text();
-        console.log('Response text:', responseText);
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch quality constants: ${response.status} ${responseText}`);
+        if (constantsResponse.ok) {
+          const constantsData = await constantsResponse.json();
+          if (constantsData.success && constantsData.quality_constants) {
+            setConstants(constantsData.quality_constants);
+          }
         }
 
-        let data;
-        try {
-          data = JSON.parse(responseText);
-        } catch (parseError) {
-          console.error('Failed to parse JSON response:', parseError);
-          throw new Error('Invalid JSON response from server');
+        // Fetch quality thresholds
+        console.log(`Fetching quality thresholds from: ${VITE_API_URL}/project/${projectId}/quality-thresholds`);
+        
+        const thresholdsResponse = await fetch(`${VITE_API_URL}/project/${projectId}/quality-thresholds`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+
+        if (thresholdsResponse.ok) {
+          const thresholdsData = await thresholdsResponse.json();
+          if (thresholdsData.success && thresholdsData.quality_thresholds) {
+            setThresholds(thresholdsData.quality_thresholds);
+          }
         }
         
-        console.log('Parsed data:', data);
-        
-        if (data.success && data.quality_constants) {
-          setConstants(data.quality_constants);
-        } else {
-          console.warn('Quality constants not found in response:', data);
-        }
       } catch (error) {
-        console.error('Error fetching quality constants:', error);
+        console.error('Error fetching quality settings:', error);
         setMessage({ text: `Failed to load quality settings: ${error.message}`, type: 'error' });
       } finally {
         setLoading(false);
       }
     };
 
-    fetchConstants();
+    fetchSettings();
   }, [projectId]);
 
-  // Handle input changes
+  // Handle input changes for constants
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setConstants({
@@ -77,7 +98,18 @@ export default function QualitySettings() {
     });
   };
 
-  // Save updated constants
+  // Handle input changes for thresholds
+  const handleThresholdChange = (metric, level, value) => {
+    setThresholds({
+      ...thresholds,
+      [metric]: {
+        ...thresholds[metric],
+        [level]: parseFloat(value)
+      }
+    });
+  };
+
+  // Save updated constants and thresholds
   const handleSave = async () => {
     setSaving(true);
     setMessage({ text: '', type: '' });
@@ -93,11 +125,36 @@ export default function QualitySettings() {
       return;
     }
 
+    // Validate thresholds
+    for (const [metric, values] of Object.entries(thresholds)) {
+      if (metric === 'quality_score') {
+        // For quality score: good > medium (higher is better)
+        if (values.good <= values.medium) {
+          setMessage({ 
+            text: `For Quality Score: "Good" threshold must be greater than "Medium" threshold`, 
+            type: 'error' 
+          });
+          setSaving(false);
+          return;
+        }
+      } else {
+        // For other metrics: good < medium (lower is better)
+        if (values.good >= values.medium) {
+          setMessage({ 
+            text: `For ${metric.replace(/_/g, ' ')}: "Good" threshold must be less than "Medium" threshold`, 
+            type: 'error' 
+          });
+          setSaving(false);
+          return;
+        }
+      }
+    }
+
     try {
+      // Save quality constants
       console.log(`Saving quality constants to: ${VITE_API_URL}/project/${projectId}/quality-constants`);
-      console.log('Sending constants:', constants);
       
-      const response = await fetch(`${VITE_API_URL}/project/${projectId}/quality-constants`, {
+      const constantsResponse = await fetch(`${VITE_API_URL}/project/${projectId}/quality-constants`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -108,31 +165,33 @@ export default function QualitySettings() {
         })
       });
 
-      console.log('Response status:', response.status);
-      const responseText = await response.text();
-      console.log('Response text:', responseText);
-      
-      if (!response.ok) {
-        throw new Error(`Failed to save quality constants: ${response.status} ${responseText}`);
+      if (!constantsResponse.ok) {
+        const constantsText = await constantsResponse.text();
+        throw new Error(`Failed to save quality constants: ${constantsResponse.status} ${constantsText}`);
       }
 
-      let data;
-      try {
-        data = JSON.parse(responseText);
-      } catch (parseError) {
-        console.error('Failed to parse JSON response:', parseError);
-        throw new Error('Invalid JSON response from server');
-      }
+      // Save quality thresholds
+      console.log(`Saving quality thresholds to: ${VITE_API_URL}/project/${projectId}/quality-thresholds`);
       
-      console.log('Parsed data:', data);
-      
-      if (data.success) {
-        setMessage({ text: 'Quality settings saved successfully', type: 'success' });
-      } else {
-        throw new Error(data.message || 'Failed to save quality settings');
+      const thresholdsResponse = await fetch(`${VITE_API_URL}/project/${projectId}/quality-thresholds`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({
+          quality_thresholds: thresholds
+        })
+      });
+
+      if (!thresholdsResponse.ok) {
+        const thresholdsText = await thresholdsResponse.text();
+        throw new Error(`Failed to save quality thresholds: ${thresholdsResponse.status} ${thresholdsText}`);
       }
+
+      setMessage({ text: 'Quality settings saved successfully', type: 'success' });
     } catch (error) {
-      console.error('Error saving quality constants:', error);
+      console.error('Error saving quality settings:', error);
       setMessage({ text: error.message || 'Failed to save quality settings', type: 'error' });
     } finally {
       setSaving(false);
@@ -310,12 +369,159 @@ export default function QualitySettings() {
         </div>
       </div>
 
+      {/* Quality Thresholds Section */}
+      <div className={styles.settingsSection}>
+        <h2>Quality Thresholds</h2>
+        <p className={styles.sectionDescription}>
+          These thresholds determine the color coding for quality metrics in the dashboard. 
+          Values below "Good" are shown in green, between "Good" and "Medium" in yellow, and above "Medium" in red.
+        </p>
+        
+        <div className={styles.thresholdGrid}>
+          <div className={styles.thresholdGroup}>
+            <h3>Quality Score (%)</h3>
+            <div className={styles.thresholdInputs}>
+              <div className={styles.formGroup}>
+                <label htmlFor="quality_score_good">Good Threshold</label>
+                <input 
+                  id="quality_score_good"
+                  type="number" 
+                  step="1" 
+                  min="0" 
+                  max="100"
+                  value={thresholds.quality_score.good} 
+                  onChange={(e) => handleThresholdChange('quality_score', 'good', e.target.value)} 
+                />
+                <p className={styles.hint}>Above this % is considered good</p>
+              </div>
+              <div className={styles.formGroup}>
+                <label htmlFor="quality_score_medium">Medium Threshold</label>
+                <input 
+                  id="quality_score_medium"
+                  type="number" 
+                  step="1" 
+                  min="0" 
+                  max="100"
+                  value={thresholds.quality_score.medium} 
+                  onChange={(e) => handleThresholdChange('quality_score', 'medium', e.target.value)} 
+                />
+                <p className={styles.hint}>Below this % is considered poor</p>
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.thresholdGroup}>
+            <h3>Duplicated Code (%)</h3>
+            <div className={styles.thresholdInputs}>
+              <div className={styles.formGroup}>
+                <label htmlFor="duplicated_code_good">Good Threshold</label>
+                <input 
+                  id="duplicated_code_good"
+                  type="number" 
+                  step="1" 
+                  min="0" 
+                  max="100"
+                  value={thresholds.duplicated_code.good} 
+                  onChange={(e) => handleThresholdChange('duplicated_code', 'good', e.target.value)} 
+                />
+                <p className={styles.hint}>Less than this % is considered good</p>
+              </div>
+              <div className={styles.formGroup}>
+                <label htmlFor="duplicated_code_medium">Medium Threshold</label>
+                <input 
+                  id="duplicated_code_medium"
+                  type="number" 
+                  step="1" 
+                  min="0" 
+                  max="100"
+                  value={thresholds.duplicated_code.medium} 
+                  onChange={(e) => handleThresholdChange('duplicated_code', 'medium', e.target.value)} 
+                />
+                <p className={styles.hint}>Above this % is considered poor</p>
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.thresholdGroup}>
+            <h3>Avg Lines per Function</h3>
+            <div className={styles.thresholdInputs}>
+              <div className={styles.formGroup}>
+                <label htmlFor="avg_lines_per_function_good">Good Threshold</label>
+                <input 
+                  id="avg_lines_per_function_good"
+                  type="number" 
+                  step="1" 
+                  min="1" 
+                  max="1000"
+                  value={thresholds.avg_lines_per_function.good} 
+                  onChange={(e) => handleThresholdChange('avg_lines_per_function', 'good', e.target.value)} 
+                />
+                <p className={styles.hint}>Less than this many lines is good</p>
+              </div>
+              <div className={styles.formGroup}>
+                <label htmlFor="avg_lines_per_function_medium">Medium Threshold</label>
+                <input 
+                  id="avg_lines_per_function_medium"
+                  type="number" 
+                  step="1" 
+                  min="1" 
+                  max="1000"
+                  value={thresholds.avg_lines_per_function.medium} 
+                  onChange={(e) => handleThresholdChange('avg_lines_per_function', 'medium', e.target.value)} 
+                />
+                <p className={styles.hint}>Above this many lines is poor</p>
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.thresholdGroup}>
+            <h3>Avg Lines per Class</h3>
+            <div className={styles.thresholdInputs}>
+              <div className={styles.formGroup}>
+                <label htmlFor="avg_lines_per_class_good">Good Threshold</label>
+                <input 
+                  id="avg_lines_per_class_good"
+                  type="number" 
+                  step="1" 
+                  min="1" 
+                  max="10000"
+                  value={thresholds.avg_lines_per_class.good} 
+                  onChange={(e) => handleThresholdChange('avg_lines_per_class', 'good', e.target.value)} 
+                />
+                <p className={styles.hint}>Less than this many lines is good</p>
+              </div>
+              <div className={styles.formGroup}>
+                <label htmlFor="avg_lines_per_class_medium">Medium Threshold</label>
+                <input 
+                  id="avg_lines_per_class_medium"
+                  type="number" 
+                  step="1" 
+                  min="1" 
+                  max="10000"
+                  value={thresholds.avg_lines_per_class.medium} 
+                  onChange={(e) => handleThresholdChange('avg_lines_per_class', 'medium', e.target.value)} 
+                />
+                <p className={styles.hint}>Above this many lines is poor</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Save Button */}
       <div className={styles.buttonContainer}>
         <button 
           className={styles.saveButton} 
           onClick={handleSave}
-          disabled={saving || Math.abs(constants.issues_weight + constants.class_size_weight + constants.function_size_weight - 1) > 0.001}
+          disabled={
+            saving || 
+            Math.abs(constants.issues_weight + constants.class_size_weight + constants.function_size_weight - 1) > 0.001 ||
+            Object.entries(thresholds).some(([metric, threshold]) => 
+              metric === 'quality_score' 
+                ? threshold.good <= threshold.medium  // For quality score: good should be > medium
+                : threshold.good >= threshold.medium  // For others: good should be < medium
+            )
+          }
         >
           {saving ? 'Saving...' : 'Save Settings'}
         </button>

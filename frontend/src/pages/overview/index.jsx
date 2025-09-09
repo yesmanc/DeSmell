@@ -72,6 +72,29 @@ export default function Overview() {
   
   const duplicatedCodePercentage = qualityMetrics.duplicated_code_percentage || 0;
 
+  // Get quality thresholds from backend data
+  const qualityThresholds = data["quality_thresholds"] || {
+    quality_score: { good: 75, medium: 50 },
+    duplicated_code: { good: 5, medium: 15 },
+    avg_lines_per_function: { good: 20, medium: 40 },
+    avg_lines_per_class: { good: 100, medium: 200 }
+  };
+
+  // Helper function to get quality class based on thresholds
+  const getQualityClass = (value, thresholds, isReverse = false) => {
+    if (isReverse) {
+      // For quality score: higher is better
+      return value > thresholds.good ? 'qualityGood' : 
+             value > thresholds.medium ? 'qualityMedium' : 
+             'qualityPoor';
+    } else {
+      // For other metrics: lower is better
+      return value < thresholds.good ? 'qualityGood' : 
+             value < thresholds.medium ? 'qualityMedium' : 
+             'qualityPoor';
+    }
+  };
+
   // Modal handlers
   const openModal = (type, title, modalData) => {
     setModalState({ isOpen: true, type, title, data: modalData })
@@ -122,11 +145,7 @@ export default function Overview() {
       {/* Summary Cards */}
       <div className={styles.summaryGrid}>
         <div 
-          className={`${styles.summaryCard} ${
-            qualityScore > 75 ? styles.qualityGood : 
-            qualityScore > 50 ? styles.qualityMedium : 
-            styles.qualityPoor
-          }`}
+          className={`${styles.summaryCard} ${styles[getQualityClass(qualityScore, qualityThresholds.quality_score, true)]}`}
         >
           <div className={styles.cardIcon}>
             <svg fill="currentColor" viewBox="0 0 20 20">
@@ -139,8 +158,10 @@ export default function Overview() {
           </div>
         </div>
 
-        <div className={styles.summaryCard}>
-          <div className={`${styles.cardIcon} ${styles.warningIcon}`}>
+        <div 
+          className={`${styles.summaryCard} ${styles[getQualityClass(duplicatedCodePercentage, qualityThresholds.duplicated_code)]}`}
+        >
+          <div className={styles.cardIcon}>
             <svg fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
             </svg>
@@ -151,8 +172,10 @@ export default function Overview() {
           </div>
         </div>
 
-        <div className={styles.summaryCard}>
-          <div className={`${styles.cardIcon} ${styles.infoIcon}`}>
+        <div 
+          className={`${styles.summaryCard} ${styles[getQualityClass(avgLinesPerFunction, qualityThresholds.avg_lines_per_function)]}`}
+        >
+          <div className={styles.cardIcon}>
             <svg fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
             </svg>
@@ -163,8 +186,10 @@ export default function Overview() {
           </div>
         </div>
 
-        <div className={styles.summaryCard}>
-          <div className={`${styles.cardIcon} ${styles.successIcon}`}>
+        <div 
+          className={`${styles.summaryCard} ${styles[getQualityClass(avgLinesPerClass, qualityThresholds.avg_lines_per_class)]}`}
+        >
+          <div className={styles.cardIcon}>
             <svg fill="currentColor" viewBox="0 0 20 20">
               <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>

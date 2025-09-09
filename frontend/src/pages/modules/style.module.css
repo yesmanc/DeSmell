@@ -1,6 +1,5 @@
 /* Main container */
 .container {
-  min-height: 100vh;
   background-color: #fafafa;
   padding: 2rem;
 }
