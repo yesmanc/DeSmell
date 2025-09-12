@@ -12,17 +12,17 @@ export default function Landing() {
   const features = [
     {
       title: "Análise de Qualidade",
-      description: "Monitore a qualidade do seu código com métricas detalhadas e insights acionáveis",
+      description: "Monitore a qualidade do seu código com métricas detalhadas",
       icon: "📊"
     },
     {
       title: "Visualização Intuitiva",
-      description: "Explore seus projetos através de gráficos interativos e dashboards modernos",
+      description: "Explore seus projetos através de gráficos e outros recursos visuais",
       icon: "📈"
     },
     {
-      title: "Integração GitLab",
-      description: "Conecte facilmente com seus repositórios GitLab para análise automática",
+      title: "Integração Git",
+      description: "Importe facilmente seus projetos do GitLab ou Github",
       icon: "🔗"
     }
   ];
@@ -33,12 +33,16 @@ export default function Landing() {
       <section className={styles.hero}>
         <div className={styles.heroContent}>
           <div className={styles.heroText}>
-            <h1 className={styles.heroTitle}>
-              GitLab Dashboard
-            </h1>
+            <div className={styles.logoContainer}>
+              <img 
+                src="/desmell.png" 
+                alt="DeSmell Logo" 
+                className={styles.logo}
+              />
+            </div>
             <p className={styles.heroSubtitle}>
-              Uma ferramenta moderna para análise e visualização de qualidade de código em projetos GitLab. 
-              Transforme dados complexos em insights acionáveis.
+              Uma ferramenta moderna para análise e visualização de qualidade de código em projetos Git. 
+              Visualize sua base de código através de métricas e gráficos.
             </p>
             <div className={styles.heroActions}>
               <button 
