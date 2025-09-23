@@ -330,17 +330,17 @@ export default function QualitySettings() {
         </div>
       </div>
 
-      {/* Scaling Factors Section */}
+      {/* Normalization Factors Section */}
       <div className={styles.settingsSection}>
-        <h2>Scaling Factors</h2>
+        <h2>Normalization Factors</h2>
         <p className={styles.sectionDescription}>
-          Scaling factors determine how sensitive the quality score is to each metric. 
-          Higher values make the score more sensitive to problems in that area.
+          Normalization factors balance the relative impact of each metric in the quality score calculation, 
+          ensuring that different measurement scales contribute proportionally to the final assessment.
         </p>
         
         <div className={styles.formGrid}>
           <div className={styles.formGroup}>
-            <label htmlFor="issues_factor">Issues Scaling Factor</label>
+            <label htmlFor="issues_factor">Issues Normalization Factor</label>
             <input 
               id="issues_factor"
               name="issues_factor" 
@@ -351,11 +351,11 @@ export default function QualitySettings() {
               value={constants.issues_factor} 
               onChange={handleInputChange} 
             />
-            <p className={styles.hint}>How much each code issue affects the quality score</p>
+            <p className={styles.hint}>Normalizes the impact of code issues on the quality score</p>
           </div>
 
           <div className={styles.formGroup}>
-            <label htmlFor="class_size_factor">Class Size Factor</label>
+            <label htmlFor="class_size_factor">Class Size Normalization Factor</label>
             <input 
               id="class_size_factor"
               name="class_size_factor" 
@@ -366,11 +366,11 @@ export default function QualitySettings() {
               value={constants.class_size_factor} 
               onChange={handleInputChange} 
             />
-            <p className={styles.hint}>How much class size affects the quality score</p>
+            <p className={styles.hint}>Normalizes how class size affects the quality score</p>
           </div>
 
           <div className={styles.formGroup}>
-            <label htmlFor="function_size_factor">Function Size Factor</label>
+            <label htmlFor="function_size_factor">Function Size Normalization Factor</label>
             <input 
               id="function_size_factor"
               name="function_size_factor" 
@@ -381,7 +381,7 @@ export default function QualitySettings() {
               value={constants.function_size_factor} 
               onChange={handleInputChange} 
             />
-            <p className={styles.hint}>How much function size affects the quality score</p>
+            <p className={styles.hint}>Normalizes how function size affects the quality score</p>
           </div>
         </div>
       </div>
@@ -635,7 +635,7 @@ export default function QualitySettings() {
               <line x1="12" y1="8" x2="12" y2="16"></line>
               <line x1="12" y1="16" x2="12" y2="16"></line>
             </svg>
-            Changes to these settings will affect how code quality is measured across your project. Larger scaling factors increase sensitivity to issues.
+            Changes to these settings will affect how code quality is measured across your project. Normalization factors ensure balanced metric contributions to the overall quality assessment.
           </p>
         </div>
       </div>
