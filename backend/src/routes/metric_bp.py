@@ -32,3 +32,27 @@ def get_ocurrences_by_code_smell(project_id, code_smell):
 @can_access_project
 def get_ocurrences_by_module(project_id, module):
     return metricController.get_ocurrences_by_module(project_id, module)
+
+@metric_bp.route("/run-jscpd-analysis/<project_id>", methods=['POST'])
+@token_required
+@can_access_project
+def run_jscpd_analysis(project_id):
+    return metricController.run_jscpd_analysis(project_id)
+
+@metric_bp.route("/get-jscpd-summary/<project_id>", methods=['GET'])
+@token_required
+@can_access_project
+def get_jscpd_summary(project_id):
+    return metricController.get_jscpd_summary(project_id)
+
+@metric_bp.route("/get-jscpd-duplications/<project_id>", methods=['GET'])
+@token_required
+@can_access_project
+def get_jscpd_duplications(project_id):
+    return metricController.get_jscpd_duplications(project_id)
+
+@metric_bp.route("/get-most-duplicated-files/<project_id>", methods=['GET'])
+@token_required
+@can_access_project
+def get_most_duplicated_files(project_id):
+    return metricController.get_most_duplicated_files(project_id)

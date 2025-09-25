@@ -2,6 +2,8 @@ import sys
 import os
 import ast
 import json
+import subprocess
+import tempfile
 from io import StringIO
 from pylint.lint import Run
 from pylint.reporters.json_reporter import JSON2Reporter
@@ -61,6 +63,171 @@ class MetricService:
         except Exception as e:
             print(f'Error running pylint: {e}', file=old_sysout)
             return False
+
+    def run_jscpd(self):
+        """
+        Run jscpd (JavaScript Copy Paste Detector) on the project
+        and save results to MongoDB
+        """
+        try:
+            project_path = f"./{self.CLONE_DIRECTORY}/{self.project_path}/{self.target_folder}"
+            print(f'Running jscpd on project at: {project_path}')
+            
+            # Create a temporary directory for jscpd output
+            temp_output_dir = tempfile.mkdtemp()
+            temp_output_file = os.path.join(temp_output_dir, 'jscpd-report.json')
+            
+            # Run jscpd command with JSON output
+            jscpd_args = [
+                'npx', 'jscpd',
+                '--format', 'python',
+                '--reporters', 'json',
+                '--output', temp_output_dir,
+                '--min-lines', '5',  # Minimum lines to consider as duplication
+                '--min-tokens', '50',  # Minimum tokens to consider as duplication
+                project_path
+            ]
+            
+            # Execute jscpd
+            result = subprocess.run(
+                jscpd_args,
+                capture_output=True,
+                text=True,
+                timeout=300  # 5 minute timeout
+            )
+            
+            if result.returncode != 0:
+                print(f'jscpd return code: {result.returncode}')
+                print(f'jscpd stdout: {result.stdout}')
+                print(f'jscpd stderr: {result.stderr}')
+                # jscpd might return non-zero even on success if duplicates are found
+                # so we check if the output file was created
+                if not os.path.exists(temp_output_file):
+                    raise Exception(f'jscpd failed with return code {result.returncode}: {result.stderr}')
+                else:
+                    print('jscpd created output file despite non-zero return code, continuing...')
+            
+            # Read the JSON output
+            if os.path.exists(temp_output_file):
+                with open(temp_output_file, 'r') as f:
+                    jscpd_output = json.load(f)
+                
+                # Clean up temp directory
+                import shutil
+                shutil.rmtree(temp_output_dir)
+                
+                # Process and save the jscpd results
+                processed_results = self._process_jscpd_output(jscpd_output)
+                
+                if processed_results:
+                    self.save_metrics(processed_results, 'jscpd_duplications')
+                
+                # Save summary statistics
+                summary = self._create_jscpd_summary(jscpd_output)
+                if summary:
+                    self.save_metrics([summary], 'jscpd_summary')
+                
+                print('jscpd run was successful')
+                return True
+            else:
+                print('jscpd output file was not created')
+                return False
+                
+        except subprocess.TimeoutExpired:
+            print('jscpd command timed out')
+            # Clean up temp directory
+            import shutil
+            if 'temp_output_dir' in locals():
+                shutil.rmtree(temp_output_dir, ignore_errors=True)
+            return False
+        except Exception as e:
+            print(f'Error running jscpd: {e}')
+            # Clean up temp directory
+            import shutil
+            if 'temp_output_dir' in locals():
+                shutil.rmtree(temp_output_dir, ignore_errors=True)
+            return False
+
+    def _process_jscpd_output(self, jscpd_output):
+        """
+        Process jscpd output and add project_id to each duplication entry
+        """
+        processed_results = []
+        
+        if 'duplicates' in jscpd_output:
+            for duplicate in jscpd_output['duplicates']:
+                # Add project_id to each duplication entry
+                duplicate['project_id'] = self.project_id
+                processed_results.append(duplicate)
+        
+        return processed_results
+
+    def _create_jscpd_summary(self, jscpd_output):
+        """
+        Create a summary document from jscpd output
+        """
+        if 'statistics' in jscpd_output:
+            summary = {
+                'project_id': self.project_id,
+                'total_files': jscpd_output['statistics'].get('files', 0),
+                'total_lines': jscpd_output['statistics'].get('lines', 0),
+                'duplicated_lines': jscpd_output['statistics'].get('duplicatedLines', 0),
+                'duplicated_files': jscpd_output['statistics'].get('duplicatedFiles', 0),
+                'percentage_duplicated': jscpd_output['statistics'].get('percentage', 0),
+                'total_duplicates': len(jscpd_output.get('duplicates', [])),
+                'analysis_date': jscpd_output['statistics'].get('start', ''),
+                'formats': jscpd_output['statistics'].get('formats', [])
+            }
+            return summary
+        return None
+
+    def has_jscpd_data(self):
+        """
+        Check if jscpd data exists for the current project
+        """
+        collection = self._get_mongo_collection('jscpd_summary')
+        result = collection.find_one({"project_id": self.project_id})
+        return result is not None
+
+    def get_jscpd_summary(self):
+        """
+        Get jscpd duplication summary for the project
+        """
+        collection = self._get_mongo_collection('jscpd_summary')
+        result = collection.find_one({"project_id": self.project_id}, {"_id": 0})  # Exclude _id field
+        return result
+
+    def get_jscpd_duplications(self):
+        """
+        Get all jscpd duplications for the project
+        """
+        collection = self._get_mongo_collection('jscpd_duplications')
+        duplications = list(collection.find({"project_id": self.project_id}, {"_id": 0}))  # Exclude _id field
+        return duplications
+
+    def get_most_duplicated_files(self, limit=10):
+        """
+        Get files with the most duplications
+        """
+        pipeline = [
+            {"$match": {"project_id": self.project_id}},
+            {"$group": {
+                "_id": "$firstFile.name",
+                "duplication_count": {"$sum": 1},
+                "total_duplicated_lines": {"$sum": "$linesCount"}
+            }},
+            {"$sort": {"duplication_count": -1}},
+            {"$limit": limit},
+            {"$project": {
+                "_id": 0,
+                "file_name": "$_id",
+                "duplication_count": "$duplication_count",
+                "total_duplicated_lines": "$total_duplicated_lines"
+            }}
+        ]
+        
+        collection = self._get_mongo_collection('jscpd_duplications')
+        return list(collection.aggregate(pipeline))
 
     def get_size_metrics(self):
         pipeline = [
@@ -354,8 +521,9 @@ class MetricService:
             function_size_score * quality_constants['function_size_weight']
         ) * 100)
         
-        # In the future, implement code duplication detection
-        duplicated_code_percentage = 0
+        # Get duplicated code percentage from jscpd
+        jscpd_summary = self.get_jscpd_summary()
+        duplicated_code_percentage = jscpd_summary.get('percentage_duplicated', 0) if jscpd_summary else 0
         
         # Include the constants used for calculation in the response
         return {
@@ -363,6 +531,6 @@ class MetricService:
             "avg_lines_per_function": round(avg_lines_per_function),
             "avg_lines_per_class": round(avg_lines_per_class),
             "issues_density": round(issues_density, 2),
-            "duplicated_code_percentage": duplicated_code_percentage,
+            "duplicated_code_percentage": round(duplicated_code_percentage, 2),
             "constants_used": quality_constants
         }

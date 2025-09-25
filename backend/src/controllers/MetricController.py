@@ -31,13 +31,32 @@ class MetricController:
             result = self.metricsService.run_linter()
             if not result:
                 return {"message": "could not run linter", "success": False}, 500
+            
+            # Also run jscpd analysis
+            jscpd_result = self.metricsService.run_jscpd()
+            if not jscpd_result:
+                print("Warning: jscpd analysis failed, continuing without duplication data")
+            
+            # Mark project as active after pylint succeeds (core analysis)
+            # jscpd is supplementary, so we don't block on it
             self.projectService.set_project_as_active(project_id)
+        else:
+            # For active projects, check if jscpd data exists and run if missing
+            if not self.metricsService.has_jscpd_data():
+                print("Project is active but missing jscpd data, running jscpd analysis...")
+                jscpd_result = self.metricsService.run_jscpd()
+                if not jscpd_result:
+                    print("Warning: jscpd analysis failed, continuing without duplication data")
 
         code_smells = self.metricsService.calculate_most_common_antipatterns()
         modules = self.metricsService.calculate_most_problematic_modules()
         raw_metrics = self.metricsService.get_size_metrics()
         treemap_data = self.metricsService.get_treemap_data()
         quality_metrics = self.metricsService.calculate_quality_metrics()
+        
+        # Get jscpd duplication data
+        jscpd_summary = self.metricsService.get_jscpd_summary()
+        jscpd_data = self.metricsService.get_jscpd_duplications()
         
         # Get project data again to include quality thresholds
         project_data = self.projectService.get_project_by_id(project_id)
@@ -75,6 +94,8 @@ class MetricController:
             'treemap': treemap_data,
             'quality_metrics': quality_metrics,
             'quality_thresholds': quality_thresholds,
+            'duplication_summary': jscpd_summary,
+            'duplications': jscpd_data,
             'message': 'ok'
         }, 200
 
@@ -97,3 +118,62 @@ class MetricController:
             return {"message": "could not find module", "success": False}, 500
 
         return {'module': module, 'ocurrences': result, 'message': 'ok'}, 200
+
+    def run_jscpd_analysis(self, project_id):
+        """
+        Run jscpd analysis on a project and save results to MongoDB
+        """
+        result = self.projectService.get_project_by_id(project_id)
+        if not result:
+            return {"message": "could not find project", "success": False}, 500
+
+        self.metricsService.set_project(project_id, result['path'], result['target_folder'])
+
+        # Run jscpd analysis
+        jscpd_result = self.metricsService.run_jscpd()
+        if not jscpd_result:
+            return {"message": "could not run jscpd analysis", "success": False}, 500
+
+        return {"message": "jscpd analysis completed successfully", "success": True}, 200
+
+    def get_jscpd_summary(self, project_id):
+        """
+        Get jscpd duplication summary for a project
+        """
+        result = self.projectService.get_project_by_id(project_id)
+        if not result:
+            return {"message": "could not find project", "success": False}, 500
+
+        self.metricsService.set_project(project_id, result['path'], result['target_folder'])
+        summary = self.metricsService.get_jscpd_summary()
+        
+        if not summary:
+            return {"message": "no jscpd data found for this project", "success": False}, 404
+
+        return {'summary': summary, 'message': 'ok'}, 200
+
+    def get_jscpd_duplications(self, project_id):
+        """
+        Get all jscpd duplications for a project
+        """
+        result = self.projectService.get_project_by_id(project_id)
+        if not result:
+            return {"message": "could not find project", "success": False}, 500
+
+        self.metricsService.set_project(project_id, result['path'], result['target_folder'])
+        duplications = self.metricsService.get_jscpd_duplications()
+
+        return {'duplications': duplications, 'message': 'ok'}, 200
+
+    def get_most_duplicated_files(self, project_id):
+        """
+        Get files with the most duplications
+        """
+        result = self.projectService.get_project_by_id(project_id)
+        if not result:
+            return {"message": "could not find project", "success": False}, 500
+
+        self.metricsService.set_project(project_id, result['path'], result['target_folder'])
+        most_duplicated = self.metricsService.get_most_duplicated_files()
+
+        return {'most_duplicated_files': most_duplicated, 'message': 'ok'}, 200
