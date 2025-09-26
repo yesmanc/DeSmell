@@ -26,6 +26,12 @@
   flex-direction: column;
 }
 
+.modalContentLarge {
+  max-width: 95vw;
+  width: 95vw;
+  max-height: 95vh;
+}
+
 .modalHeader {
   padding: 1.5rem;
   border-bottom: 1px solid #f1f5f9;

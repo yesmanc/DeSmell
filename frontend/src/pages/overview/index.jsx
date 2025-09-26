@@ -114,6 +114,18 @@ export default function Overview() {
     openModal('modules', 'All Problematic Modules - Click to view occurrences', data["modules"] || [])
   }
 
+  const handleDuplicatedFilesClick = () => {
+    console.log('Duplication card clicked, using existing data...')
+    const existingDuplications = data["duplications"] || []
+    console.log('Opening modal with duplications:', existingDuplications.length)
+    openModal('duplications', 'All Code Duplications - Click to view code comparison', existingDuplications)
+  }
+
+  // Extract duplication data
+  const duplicationSummary = data["duplication_summary"] || {}
+  const mostDuplicatedFiles = data["most_duplicated_files"] || []
+  const duplicationsData = data["duplications"] || []
+
   // Occurrences handlers
   const handleItemClick = (identifier, title) => {
     closeModal()
@@ -123,6 +135,18 @@ export default function Overview() {
       identifier,
       title
     })
+  }
+
+  const handleBackToList = () => {
+    // Go back from occurrences to modal list
+    setOccurrencesState({
+      isOpen: false,
+      type: null,
+      identifier: null,
+      title: ''
+    })
+    // Reopen the modal with the same data
+    setModalState(prev => ({ ...prev, isOpen: true }))
   }
 
   const closeOccurrences = () => {
@@ -311,6 +335,93 @@ export default function Overview() {
             </div>
           </div>
         </div>
+
+        {/* Code Duplication Card */}
+        <div className={`${styles.card} ${styles.clickableCard}`} 
+             onClick={handleDuplicatedFilesClick}>
+          <div className={styles.cardHeader}>
+            <h3>Code Duplication Analysis</h3>
+            {duplicationSummary.percentage_duplicated !== undefined && (
+              <div className={`${styles.headerBadge} ${styles[getQualityClass(duplicationSummary.percentage_duplicated || 0, qualityThresholds.duplicated_code)]}`}>
+                {(duplicationSummary.percentage_duplicated || 0).toFixed(1)}%
+              </div>
+            )}
+          </div>
+          <div className={styles.cardBody}>
+            {duplicationsData.length > 0 ? (
+              <div className={styles.listContainer}>
+                <div className={styles.duplicationStats}>
+                  <div className={styles.statRow}>
+                    <span>Total Duplications:</span>
+                    <span>{duplicationsData.length}</span>
+                  </div>
+                  <div className={styles.statRow}>
+                    <span>Files Affected:</span>
+                    <span>{duplicationSummary.duplicated_files || 0}</span>
+                  </div>
+                  {duplicationSummary.percentage_duplicated !== undefined && (
+                    <div className={styles.statRow}>
+                      <span>Code Duplicated:</span>
+                      <span>{duplicationSummary.percentage_duplicated.toFixed(1)}%</span>
+                    </div>
+                  )}
+                </div>
+                <div className={styles.clickHint}>
+                  <p>Click to view all duplications</p>
+                </div>
+              </div>
+            ) : mostDuplicatedFiles.length > 0 ? (
+              <div className={styles.listContainer}>
+                {mostDuplicatedFiles.slice(0, 5).map((file, index) => {
+                  const fileName = file.file_name.split('/').pop()
+                  const duplicatedLines = file.total_duplicated_lines || 0
+                  const duplicateCount = file.duplication_count || 0
+                  return (
+                    <div key={file.file_name} className={styles.listItem}>
+                      <div className={styles.listRank}>{index + 1}</div>
+                      <div className={styles.listContent}>
+                        <p className={styles.listTitle}>{fileName}</p>
+                        <p className={styles.listSubtitle}>{duplicatedLines} duplicated lines</p>
+                      </div>
+                      <div className={`${styles.listBadge} ${duplicateCount > 5 ? styles.badgeHigh : duplicateCount > 2 ? styles.badgeMedium : styles.badgeLow}`}>
+                        {duplicateCount}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className={styles.emptyState}>
+                {duplicationSummary.total_files !== undefined ? (
+                  <div className={styles.duplicationStats}>
+                    <div className={styles.statRow}>
+                      <span>Files Analyzed:</span>
+                      <span>{duplicationSummary.total_files || 0}</span>
+                    </div>
+                    <div className={styles.statRow}>
+                      <span>Duplicated Files:</span>
+                      <span>{duplicationSummary.duplicated_files || 0}</span>
+                    </div>
+                    <div className={styles.statRow}>
+                      <span>Total Duplicates:</span>
+                      <span>{duplicationSummary.total_duplicates || 0}</span>
+                    </div>
+                    {duplicationSummary.total_duplicates === 0 && (
+                      <div className={styles.successMessage}>
+                        <svg fill="currentColor" viewBox="0 0 20 20" className={styles.successIcon}>
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                        </svg>
+                        No duplicated code found!
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p>Duplication analysis not available</p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Treemap Section */}
@@ -367,11 +478,14 @@ export default function Overview() {
         isOpen={occurrencesState.isOpen} 
         onClose={closeOccurrences} 
         title={`Occurrences: ${occurrencesState.title}`}
+        size={occurrencesState.type === 'duplications' ? 'large' : 'default'}
       >
         <OccurrencesList 
           type={occurrencesState.type}
           identifier={occurrencesState.identifier}
           title={occurrencesState.title}
+          duplicationsData={modalState.type === 'duplications' ? modalState.data : null}
+          onBackToList={occurrencesState.type === 'duplications' ? handleBackToList : null}
         />
       </Modal>
     </div>

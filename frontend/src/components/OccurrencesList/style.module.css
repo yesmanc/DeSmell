@@ -1,20 +1,19 @@
 /* OccurrencesList styles */
-.loadingContainer,
-.errorContainer,
-.emptyContainer {
+.loadingContainer, .errorContainer, .emptyContainer {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  padding: 3rem 1rem;
   text-align: center;
+  min-height: 200px;
 }
 
 .spinner {
-  width: 32px;
-  height: 32px;
-  border: 3px solid #f1f5f9;
-  border-top: 3px solid #3b82f6;
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #007acc;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 1rem;
@@ -25,12 +24,226 @@
   100% { transform: rotate(360deg); }
 }
 
-.errorContainer {
-  color: #dc2626;
+.errorContainer p {
+  color: #d73a49;
 }
 
-.emptyContainer {
-  color: #64748b;
+.emptyContainer p {
+  color: #586069;
+  font-style: italic;
+}
+
+/* Duplication viewer styles */
+.duplicationViewerContainer {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  max-height: 90vh;
+}
+
+.duplicationViewerHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+  flex-shrink: 0;
+}
+
+.duplicationViewerHeader h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #495057;
+}
+
+.closeButton {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #6c757d;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.closeButton:hover {
+  background: #e9ecef;
+  color: #495057;
+}
+
+.closeButton:focus {
+  outline: 2px solid #007bff;
+  outline-offset: 2px;
+}
+
+.duplicationViewerContent {
+  flex: 1;
+  overflow: hidden;
+  padding: 1.5rem;
+  background: #f8f9fa;
+  min-height: 700px;
+}
+
+.fileComparison {
+  display: flex;
+  flex-direction: row;
+  height: 100%;
+  gap: 2rem;
+  overflow: hidden;
+  align-items: stretch;
+}
+
+.filePanel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  overflow: hidden;
+  min-width: 0;
+  width: calc(50% - 1rem);
+}
+
+.filePanelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: #e9ecef;
+  border-bottom: 1px solid #dee2e6;
+  flex-shrink: 0;
+}
+
+.filePanelHeader h4 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #495057;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+.lineRange {
+  font-size: 0.75rem;
+  color: #6c757d;
+  background: #fff;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid #dee2e6;
+  white-space: nowrap;
+}
+
+.codeViewerWrapper {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 600px;
+  height: 100%;
+}
+
+.filePanelSeparator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.duplicateIndicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  background: #fff3cd;
+  border: 2px solid #ffc107;
+  border-radius: 16px;
+  padding: 1.25rem 1rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.duplicateIndicator span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #856404;
+  letter-spacing: 0.5px;
+}
+
+.duplicateArrow {
+  font-size: 1.5rem;
+  color: #ffc107;
+  font-weight: bold;
+}
+
+/* Override CodeViewer container for side-by-side layout */
+.codeViewerWrapper :global(.codeViewer) {
+  flex: 1;
+  border-radius: 0;
+  overflow: auto;
+  height: 100%;
+  min-height: 400px;
+  max-height: calc(100vh - 200px);
+}
+
+/* Force proper dimensions for CodeViewer content */
+.codeViewerWrapper :global(.codeViewer) :global(pre),
+.codeViewerWrapper :global(.codeViewer) :global(code) {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 768px) {
+  .fileComparison {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .filePanelSeparator {
+    width: 100%;
+    height: 60px;
+    flex-direction: row;
+    justify-content: center;
+  }
+  
+  .duplicateIndicator {
+    flex-direction: row;
+    padding: 0.5rem 1rem;
+  }
+  
+  .duplicateArrow {
+    transform: rotate(90deg);
+    margin: 0 0.5rem;
+  }
+  
+  .filePanelHeader h4 {
+    max-width: none;
+  }
+  
+  .duplicationViewerHeader {
+    padding: 0.75rem 1rem;
+  }
+  
+  .duplicationViewerContent {
+    padding: 0.5rem;
+  }
 }
 
 .occurrencesList {
@@ -263,4 +476,177 @@
   .location {
     font-size: 0.6875rem;
   }
+}
+
+/* Duplication-specific styles */
+.duplicationItem {
+  background: linear-gradient(135deg, #fef7cd 0%, #fecaca 100%);
+  border-left: 4px solid #f59e0b;
+}
+
+.duplicationHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.duplicationTitle {
+  font-weight: 600;
+  color: #92400e;
+  font-size: 0.9375rem;
+}
+
+.duplicationFormat {
+  background: #f59e0b;
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.duplicationFiles {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.duplicationFile {
+  flex: 1;
+  min-width: 0;
+}
+
+.duplicationArrow {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #f59e0b;
+  flex-shrink: 0;
+}
+
+/* Duplication viewer styles */
+.duplicationViewer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.duplicationViewerContent {
+  background: white;
+  border-radius: 12px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow: hidden;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.duplicationViewerHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.duplicationViewerHeader h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.125rem;
+}
+
+.closeButton {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #64748b;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.closeButton:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.fileComparison {
+  display: flex;
+  max-height: 80vh;
+}
+
+.filePanel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.filePanelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.filePanelHeader h4 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.lineRange {
+  background: #3b82f6;
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.filePanelSeparator {
+  width: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  border-left: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+}
+
+.duplicateIndicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  transform: rotate(90deg);
+}
+
+.duplicateIndicator span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #f59e0b;
+  white-space: nowrap;
+}
+
+.duplicateArrow {
+  font-size: 1.5rem;
+  color: #f59e0b;
 }
