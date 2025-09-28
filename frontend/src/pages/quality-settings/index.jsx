@@ -229,9 +229,9 @@ export default function QualitySettings() {
     <div className={styles.container}>
       {/* Header Section */}
       <div className={styles.header}>
-        <h1 className={styles.title}>Quality Score Settings</h1>
+        <h1 className={styles.title}>Quality Score Settings for {project && project['project-name'] || 'Project'}</h1>
         <p className={styles.description}>
-          Customize how quality scores are calculated for {project?.name || 'this project'}. These settings determine 
+          Customize how quality scores are calculated for {project && project['project-name'] || 'this project'}. These settings determine
           how code metrics affect the overall quality score calculation.
         </p>
       </div>
