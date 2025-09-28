@@ -94,7 +94,7 @@ class MetricController:
             'treemap': treemap_data,
             'quality_metrics': quality_metrics,
             'quality_thresholds': quality_thresholds,
-            'duplication_summary': jscpd_summary,
+            'duplication_summary': jscpd_summary['formats']['python']['total'],
             'duplications': jscpd_data,
             'message': 'ok'
         }, 200

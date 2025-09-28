@@ -70,7 +70,7 @@ export default function Overview() {
     ? qualityMetrics.avg_lines_per_class 
     : (totalClasses > 0 ? (totalLines / totalClasses).toFixed(0) : 0);
   
-  const duplicatedCodePercentage = qualityMetrics.duplicated_code_percentage || 0;
+  const duplicatedCodePercentage = data['duplication_summary'].percentage || 0;
 
   // Get quality thresholds from backend data
   const qualityThresholds = data["quality_thresholds"] || {
@@ -340,7 +340,7 @@ export default function Overview() {
         <div className={`${styles.card} ${styles.clickableCard}`} 
              onClick={handleDuplicatedFilesClick}>
           <div className={styles.cardHeader}>
-            <h3>Code Duplication Analysis</h3>V
+            <h3>Code Duplication Analysis</h3>
 
           </div>
           <div className={styles.cardBody}>
