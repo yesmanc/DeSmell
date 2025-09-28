@@ -2,14 +2,16 @@
 .container {
   min-height: 100vh;
   background-color: #fafafa;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Hero Section */
 .hero {
   background: white;
   border-bottom: 1px solid #e2e8f0;
-  padding: 4rem 2rem;
-  min-height: 70vh;
+  padding: 2.5rem 2rem;
+  min-height: 50vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -25,11 +27,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 }
 
 .logo {
-  height: 120px;
+  height: 80px;
   width: auto;
   object-fit: contain;
 }
@@ -44,10 +46,10 @@
 }
 
 .heroSubtitle {
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   color: #64748b;
-  margin-bottom: 2.5rem;
-  margin-top: 1.5rem;
+  margin-bottom: 2rem;
+  margin-top: 1rem;
   line-height: 1.6;
   max-width: 600px;
   margin-left: auto;
@@ -107,11 +109,11 @@
 
 .sectionHeader {
   text-align: center;
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
 }
 
 .sectionTitle {
-  font-size: 2.25rem;
+  font-size: 1.875rem;
   font-weight: 700;
   color: #0f172a;
   margin-bottom: 1rem;
@@ -119,7 +121,7 @@
 }
 
 .sectionDescription {
-  font-size: 1.125rem;
+  font-size: 1.2rem;
   color: #64748b;
   max-width: 600px;
   margin: 0 auto;
@@ -128,19 +130,19 @@
 
 /* Features Section */
 .features {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background-color: #fafafa;
 }
 
 .featureGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .featureCard {
   background: white;
-  padding: 2rem;
+  padding: 1.5rem;
   border-radius: 12px;
   border: 1px solid #e2e8f0;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
@@ -155,21 +157,21 @@
 }
 
 .featureIcon {
-  font-size: 3rem;
-  margin-bottom: 1.5rem;
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
 }
 
 .featureTitle {
-  font-size: 1.25rem;
+  font-size: 1.4rem;
   font-weight: 600;
   color: #0f172a;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
 }
 
 .featureDescription {
   color: #64748b;
   line-height: 1.6;
-  font-size: 1.4rem;
+  font-size: 1.1rem;
 }
 
 /* Stats Section */
@@ -206,57 +208,12 @@
   letter-spacing: 0.05em;
 }
 
-/* CTA Section */
-.cta {
-  padding: 5rem 0;
-  background-color: #fafafa;
-  text-align: center;
-}
-
-.ctaContent {
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 0 2rem;
-}
-
-.ctaTitle {
-  font-size: 2.25rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 1rem;
-  letter-spacing: -0.025em;
-}
-
-.ctaDescription {
-  font-size: 1.125rem;
-  color: #64748b;
-  margin-bottom: 2rem;
-  line-height: 1.6;
-}
-
-.ctaButton {
-  background-color: #0f172a;
-  color: white;
-  font-size: 1rem;
-  font-weight: 500;
-  padding: 1rem 2.5rem;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease-in-out;
-}
-
-.ctaButton:hover {
-  background-color: #1e293b;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
-}
-
 /* Footer */
 .footer {
   background: white;
   border-top: 1px solid #e2e8f0;
-  padding: 3rem 0 2rem;
+  padding: 2rem 0 1.5rem;
+  margin-top: auto;
 }
 
 .footerContent {
@@ -273,12 +230,12 @@
   font-size: 1rem;
   font-weight: 500;
   color: #0f172a;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
 }
 
 .team {
   display: flex;
-  gap: 2rem;
+  gap: 1.5rem;
   justify-content: center;
   flex-wrap: wrap;
 }
@@ -299,16 +256,16 @@
 /* Responsive Design */
 @media (max-width: 768px) {
   .hero {
-    padding: 3rem 1rem;
-    min-height: 60vh;
+    padding: 2rem 1rem;
+    min-height: 50vh;
   }
   
   .logoContainer {
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
   }
   
   .logo {
-    height: 80px;
+    height: 60px;
   }
   
   .heroTitle {
@@ -317,6 +274,8 @@
   
   .heroSubtitle {
     font-size: 1.125rem;
+    margin-bottom: 1.5rem;
+    margin-top: 0.75rem;
   }
   
   .heroActions {
@@ -335,11 +294,20 @@
   }
   
   .sectionTitle {
-    font-size: 2rem;
+    font-size: 1.5rem;
+  }
+  
+  .features {
+    padding: 2rem 0;
   }
   
   .featureGrid {
     grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .featureCard {
+    padding: 1.25rem;
   }
   
   .statsGrid {
@@ -351,7 +319,7 @@
     gap: 0.5rem;
   }
   
-  .ctaTitle {
-    font-size: 2rem;
+  .footer {
+    padding: 1.5rem 0 1rem;
   }
 }

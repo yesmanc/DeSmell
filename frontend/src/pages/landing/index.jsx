@@ -11,18 +11,18 @@ export default function Landing() {
 
   const features = [
     {
-      title: "Análise de Qualidade",
-      description: "Monitore a qualidade do seu código com métricas detalhadas",
+      title: "Quality Analysis",
+      description: "Monitor your code quality with detailed metrics",
       icon: "📊"
     },
     {
-      title: "Visualização Intuitiva",
-      description: "Explore seus projetos através de gráficos e outros recursos visuais",
+      title: "Intuitive Visualization",
+      description: "Explore your projects through graphs and other visual resources",
       icon: "📈"
     },
     {
-      title: "Integração Git",
-      description: "Importe facilmente seus projetos do GitLab ou Github",
+      title: "Git Integration",
+      description: "Easily import your projects from GitLab or Github",
       icon: "🔗"
     }
   ];
@@ -41,18 +41,18 @@ export default function Landing() {
               />
             </div>
             <p className={styles.heroSubtitle}>
-              Uma ferramenta moderna para análise e visualização de qualidade de código em projetos Git. 
-              Visualize sua base de código através de métricas e gráficos.
+              A modern tool for analyzing and visualizing code quality in Git projects. 
+              Visualize your codebase through metrics and graphs.
             </p>
             <div className={styles.heroActions}>
               <button 
                 className={styles.primaryButton}
                 onClick={handleGetStarted}
               >
-                Começar Agora
+                Get Started
               </button>
               <button className={styles.secondaryButton}>
-                Saiba Mais
+                Learn More
               </button>
             </div>
           </div>
@@ -63,9 +63,9 @@ export default function Landing() {
       <section className={styles.features}>
         <div className={styles.sectionContent}>
           <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Principais Funcionalidades</h2>
+            <h2 className={styles.sectionTitle}>Key Features</h2>
             <p className={styles.sectionDescription}>
-              Descubra como nossa plataforma pode ajudar você a melhorar a qualidade do seu código
+              Discover how our platform can help you improve your code quality
             </p>
           </div>
           <div className={styles.featureGrid}>
@@ -81,36 +81,20 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
-      {/* CTA Section */}
-      <section className={styles.cta}>
-        <div className={styles.ctaContent}>
-          <h2 className={styles.ctaTitle}>Pronto para começar?</h2>
-          <p className={styles.ctaDescription}>
-            Comece a analisar seus projetos GitLab hoje mesmo
-          </p>
-          <button 
-            className={styles.ctaButton}
-            onClick={handleGetStarted}
-          >
-            Acessar Dashboard
-          </button>
-        </div>
-      </section>
       
       {/* Footer */}
       <footer className={styles.footer}>
         <div className={styles.footerContent}>
           <div className={styles.credits}>
             <p className={styles.department}>
-              Desenvolvido no Departamento de Computação IME USP
+              Developed at the Computer Science Department IME USP
             </p>
             <div className={styles.team}>
               <p className={styles.supervisor}>
-                <strong>Supervisor do projeto:</strong> Prof. Dr. Fabio Kon
+                <strong>Project supervisor:</strong> <a href="https://www.ime.usp.br/~kon/" target="_blank" rel="noopener noreferrer">Prof. Dr. Fabio Kon</a>
               </p>
               <p className={styles.developer}>
-                <strong>Lead developer:</strong> Yesman Choque Mamani
+                <strong>Lead developer:</strong> <a href="https://gitlab.com/yesman-choque" target="_blank" rel="noopener noreferrer">Yesman Choque Mamani</a>
               </p>
             </div>
           </div>

@@ -93,7 +93,7 @@
 }
 
 .qualityMedium {
-  background-color: rgba(255, 255, 110, 0.39);
+  background-color: rgba(251, 191, 36, 0.4);
 }
 
 .qualityPoor {
@@ -262,7 +262,7 @@
 }
 
 .badgeMedium {
-  background-color: #fef3c7;
+  background-color: #fcd34d;
   color: #92400e;
 }
 

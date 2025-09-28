@@ -340,12 +340,8 @@ export default function Overview() {
         <div className={`${styles.card} ${styles.clickableCard}`} 
              onClick={handleDuplicatedFilesClick}>
           <div className={styles.cardHeader}>
-            <h3>Code Duplication Analysis</h3>
-            {duplicationSummary.percentage_duplicated !== undefined && (
-              <div className={`${styles.headerBadge} ${styles[getQualityClass(duplicationSummary.percentage_duplicated || 0, qualityThresholds.duplicated_code)]}`}>
-                {(duplicationSummary.percentage_duplicated || 0).toFixed(1)}%
-              </div>
-            )}
+            <h3>Code Duplication Analysis</h3>V
+
           </div>
           <div className={styles.cardBody}>
             {duplicationsData.length > 0 ? (

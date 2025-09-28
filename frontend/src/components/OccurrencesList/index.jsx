@@ -175,22 +175,23 @@ export default function OccurrencesList({ type, identifier, title, duplicationsD
       return (
         <div className={styles.duplicationViewerContainer}>
           <div className={styles.duplicationViewerHeader}>
-            <h3>{title}</h3>
-            <button 
-              className={styles.closeButton} 
-              onClick={onBackToList || handleCloseViewer}
-              aria-label="Back to duplications list"
-              title="Back to duplications list"
-            >
-              {onBackToList ? '←' : '×'}
-            </button>
+            <div className={styles.buttonWrapper}>
+              <button 
+                className={styles.closeButton} 
+                onClick={onBackToList || handleCloseViewer}
+                aria-label="Back to duplications list"
+                title="Back to duplications list"
+              >
+                {onBackToList ? '←' : '×'}
+              </button>
+            </div>
           </div>
           
           <div className={styles.duplicationViewerContent}>
             <div className={styles.fileComparison}>
               <div className={styles.filePanel}>
                 <div className={styles.filePanelHeader}>
-                  <h4>{selectedDuplication?.firstFile.name.split('/').pop()}</h4>
+                  <h4 title={selectedDuplication?.firstFile.name}>{selectedDuplication?.firstFile.name}</h4>
                   <span className={styles.lineRange}>
                     Lines {selectedDuplication?.firstFile.start}-{selectedDuplication?.firstFile.end}
                   </span>
@@ -215,7 +216,7 @@ export default function OccurrencesList({ type, identifier, title, duplicationsD
               
               <div className={styles.filePanel}>
                 <div className={styles.filePanelHeader}>
-                  <h4>{selectedDuplication?.secondFile.name.split('/').pop()}</h4>
+                  <h4 title={selectedDuplication?.secondFile.name}>{selectedDuplication?.secondFile.name}</h4>
                   <span className={styles.lineRange}>
                     Lines {selectedDuplication?.secondFile.start}-{selectedDuplication?.secondFile.end}
                   </span>

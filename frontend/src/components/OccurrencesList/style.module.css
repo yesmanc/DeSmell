@@ -45,12 +45,16 @@
 
 .duplicationViewerHeader {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   padding: 1rem 1.5rem;
   background: #f8f9fa;
   border-bottom: 1px solid #dee2e6;
   flex-shrink: 0;
+}
+
+.buttonWrapper {
+  margin-left: auto;
 }
 
 .duplicationViewerHeader h3 {
