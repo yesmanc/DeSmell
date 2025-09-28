@@ -203,6 +203,20 @@ class MetricService:
         """
         collection = self._get_mongo_collection('jscpd_duplications')
         duplications = list(collection.find({"project_id": self.project_id}, {"_id": 0}))  # Exclude _id field
+        
+        # Clean up file paths by removing clone-repos prefix
+        clone_prefix = f"{self.CLONE_DIRECTORY}/{self.project_path}/"
+        for duplication in duplications:
+            # Clean firstFile.name
+            if 'firstFile' in duplication and 'name' in duplication['firstFile']:
+                if duplication['firstFile']['name'].startswith(clone_prefix):
+                    duplication['firstFile']['name'] = duplication['firstFile']['name'][len(clone_prefix):]
+            
+            # Clean secondFile.name
+            if 'secondFile' in duplication and 'name' in duplication['secondFile']:
+                if duplication['secondFile']['name'].startswith(clone_prefix):
+                    duplication['secondFile']['name'] = duplication['secondFile']['name'][len(clone_prefix):]
+        
         return duplications
 
     def get_most_duplicated_files(self, limit=10):
@@ -227,7 +241,15 @@ class MetricService:
         ]
         
         collection = self._get_mongo_collection('jscpd_duplications')
-        return list(collection.aggregate(pipeline))
+        results = list(collection.aggregate(pipeline))
+        
+        # Clean up file paths by removing clone-repos prefix
+        clone_prefix = f"{self.CLONE_DIRECTORY}/{self.project_path}/"
+        for result in results:
+            if result["file_name"].startswith(clone_prefix):
+                result["file_name"] = result["file_name"][len(clone_prefix):]
+        
+        return results
 
     def count_files_affected_by_duplications(self):
         """
@@ -330,7 +352,15 @@ class MetricService:
         ]
 
         cursor = self.collection.aggregate(pipeline)
-        return list(cursor)
+        results = list(cursor)
+        
+        # Clean up module paths by removing clone-repos prefix
+        clone_prefix = f"{self.CLONE_DIRECTORY}/{self.project_path}/"
+        for result in results:
+            if result["module"].startswith(clone_prefix):
+                result["module"] = result["module"][len(clone_prefix):]
+        
+        return results
 
     def get_raw_metrics(self):
         total_lines = 0
@@ -417,7 +447,15 @@ class MetricService:
 
         collection = self._get_mongo_collection('raw_metrics')
         cursor = collection.aggregate(pipeline)
-        return list(cursor)
+        results = list(cursor)
+        
+        # Clean up file paths by removing clone-repos prefix
+        clone_prefix = f"{self.CLONE_DIRECTORY}/{self.project_path}/"
+        for result in results:
+            if result["name"].startswith(clone_prefix):
+                result["name"] = result["name"][len(clone_prefix):]
+        
+        return results
     
     def get_ocurrences_by_code_smell(self, project_id, code_smell):
         print(f"Getting occurrences for code smell: {code_smell} in project: {project_id}")
@@ -441,16 +479,27 @@ class MetricService:
         ]
 
         cursor = self.collection.aggregate(pipeline)
-        result = list(cursor)
-        return result
+        results = list(cursor)
+        
+        # Clean up paths in the results
+        clone_prefix = f"{self.CLONE_DIRECTORY}/{self.project_path}/"
+        for result in results:
+            if result["path"].startswith(clone_prefix):
+                result["path"] = result["path"][len(clone_prefix):]
+        
+        return results
 
     def get_ocurrences_by_module(self, project_id, module):
         print(f"Getting occurrences for module: {module} in project: {project_id}")
+        
+        # Convert cleaned module path back to full database path for query
+        clone_prefix = f"{self.CLONE_DIRECTORY}/{self.project_path}/"
+        full_module_path = clone_prefix + module if not module.startswith(clone_prefix) else module
 
         pipeline = [
             {"$match": {
                 "project_id": project_id,
-                "path": module
+                "path": full_module_path
             }},
             {"$project": {
                 "_id": 0,
@@ -465,8 +514,14 @@ class MetricService:
         ]
 
         cursor = self.collection.aggregate(pipeline)
-        result = list(cursor)
-        return result
+        results = list(cursor)
+        
+        # Clean up paths in the results
+        for result in results:
+            if result["path"].startswith(clone_prefix):
+                result["path"] = result["path"][len(clone_prefix):]
+        
+        return results
         
     def calculate_quality_metrics(self):
         """
