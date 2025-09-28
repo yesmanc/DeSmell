@@ -353,12 +353,12 @@ export default function Overview() {
                   </div>
                   <div className={styles.statRow}>
                     <span>Files Affected:</span>
-                    <span>{duplicationSummary.duplicated_files || 0}</span>
+                    <span>{data['duplication_summary']['files_affected'] || 0}</span>
                   </div>
-                  {duplicationSummary.percentage_duplicated !== undefined && (
+                  {data['duplication_summary'].percentage !== undefined && (
                     <div className={styles.statRow}>
                       <span>Code Duplicated:</span>
-                      <span>{duplicationSummary.percentage_duplicated.toFixed(1)}%</span>
+                      <span>{data['duplication_summary'].percentage}%</span>
                     </div>
                   )}
                 </div>

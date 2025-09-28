@@ -229,6 +229,26 @@ class MetricService:
         collection = self._get_mongo_collection('jscpd_duplications')
         return list(collection.aggregate(pipeline))
 
+    def count_files_affected_by_duplications(self):
+        """
+        Count the number of distinct files affected by duplications using Python sets
+        """
+        duplications = self.get_jscpd_duplications()
+        
+        # Use a set to store unique file paths
+        affected_files = set()
+        
+        for duplication in duplications:
+            # Add both first file and second file to the set
+            if 'firstFile' in duplication and 'name' in duplication['firstFile']:
+                affected_files.add(duplication['firstFile']['name'])
+            
+            if 'secondFile' in duplication and 'name' in duplication['secondFile']:
+                affected_files.add(duplication['secondFile']['name'])
+        
+        # Return the count of unique files
+        return len(affected_files)
+
     def get_size_metrics(self):
         pipeline = [
             {"$match": {

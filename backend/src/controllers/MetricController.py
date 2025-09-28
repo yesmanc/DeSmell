@@ -58,6 +58,9 @@ class MetricController:
         jscpd_summary = self.metricsService.get_jscpd_summary()
         jscpd_data = self.metricsService.get_jscpd_duplications()
         
+        # Count distinct files affected by duplications
+        files_affected_count = self.metricsService.count_files_affected_by_duplications()
+        
         # Get project data again to include quality thresholds
         project_data = self.projectService.get_project_by_id(project_id)
         quality_thresholds = project_data.get('quality_thresholds', {
@@ -94,7 +97,10 @@ class MetricController:
             'treemap': treemap_data,
             'quality_metrics': quality_metrics,
             'quality_thresholds': quality_thresholds,
-            'duplication_summary': jscpd_summary['formats']['python']['total'],
+            'duplication_summary': {
+                **jscpd_summary['formats']['python']['total'],
+                'files_affected': files_affected_count
+            },
             'duplications': jscpd_data,
             'message': 'ok'
         }, 200
