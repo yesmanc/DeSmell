@@ -87,7 +87,7 @@ export default function Landing() {
         <div className={styles.footerContent}>
           <div className={styles.credits}>
             <p className={styles.department}>
-              Developed at the Computer Science Department IME USP
+              Developed at <a href="https://ccsl.ime.usp.br/en/" target="_blank" rel="noopener noreferrer">IME-USP FLOSS Competence Center</a>
             </p>
             <div className={styles.team}>
               <p className={styles.supervisor}>
