@@ -32,7 +32,7 @@ class GitService:
         return project_name
 
     def get_directory_structure(self, folder_name):
-        top_level = []
+        top_level = ['.']
         full_path = os.path.join(self.CLONE_DIRECTORY, folder_name)
         for name in os.listdir(full_path):
             if os.path.isdir(os.path.join(full_path, name)) and not name.startswith('.'):

@@ -56,10 +56,46 @@ export default function Overview() {
     );
   };
 
-  const qualityScore = Math.round(calculateQualityScore() * 100);
-  const avgLinesPerFunction = totalFunctions > 0 ? (totalLines / totalFunctions).toFixed(0) : 0;
-  const avgLinesPerClass = totalClasses > 0 ? (totalLines / totalClasses).toFixed(0) : 0;
-  const duplicatedCodePercentage = 0; // Placeholder - you'll need to add this data from backend
+  // Use backend quality metrics if available, otherwise calculate locally
+  const qualityMetrics = data["quality_metrics"] || {};
+  const qualityScore = qualityMetrics.quality_score !== undefined 
+    ? qualityMetrics.quality_score 
+    : Math.round(calculateQualityScore() * 100);
+  
+  const avgLinesPerFunction = qualityMetrics.avg_lines_per_function !== undefined 
+    ? qualityMetrics.avg_lines_per_function 
+    : (totalFunctions > 0 ? (totalLines / totalFunctions).toFixed(0) : 0);
+  
+  const avgLinesPerClass = qualityMetrics.avg_lines_per_class !== undefined 
+    ? qualityMetrics.avg_lines_per_class 
+    : (totalClasses > 0 ? (totalLines / totalClasses).toFixed(0) : 0);
+  
+  const duplicatedCodePercentage = data['duplication_summary'].percentage || 0;
+
+  // Get quality thresholds from backend data
+  const qualityThresholds = data["quality_thresholds"] || {
+    quality_score: { good: 75, medium: 50 },
+    duplicated_code: { good: 5, medium: 15 },
+    avg_lines_per_function: { good: 20, medium: 40 },
+    avg_lines_per_class: { good: 100, medium: 200 },
+    treemap_density: { good: 0.02, medium: 0.05 },
+    treemap_total_smells: { good: 5, medium: 15 }
+  };
+
+  // Helper function to get quality class based on thresholds
+  const getQualityClass = (value, thresholds, isReverse = false) => {
+    if (isReverse) {
+      // For quality score: higher is better
+      return value > thresholds.good ? 'qualityGood' : 
+             value > thresholds.medium ? 'qualityMedium' : 
+             'qualityPoor';
+    } else {
+      // For other metrics: lower is better
+      return value < thresholds.good ? 'qualityGood' : 
+             value < thresholds.medium ? 'qualityMedium' : 
+             'qualityPoor';
+    }
+  };
 
   // Modal handlers
   const openModal = (type, title, modalData) => {
@@ -78,6 +114,18 @@ export default function Overview() {
     openModal('modules', 'All Problematic Modules - Click to view occurrences', data["modules"] || [])
   }
 
+  const handleDuplicatedFilesClick = () => {
+    console.log('Duplication card clicked, using existing data...')
+    const existingDuplications = data["duplications"] || []
+    console.log('Opening modal with duplications:', existingDuplications.length)
+    openModal('duplications', 'All Code Duplications - Click to view code comparison', existingDuplications)
+  }
+
+  // Extract duplication data
+  const duplicationSummary = data["duplication_summary"] || {}
+  const mostDuplicatedFiles = data["most_duplicated_files"] || []
+  const duplicationsData = data["duplications"] || []
+
   // Occurrences handlers
   const handleItemClick = (identifier, title) => {
     closeModal()
@@ -87,6 +135,18 @@ export default function Overview() {
       identifier,
       title
     })
+  }
+
+  const handleBackToList = () => {
+    // Go back from occurrences to modal list
+    setOccurrencesState({
+      isOpen: false,
+      type: null,
+      identifier: null,
+      title: ''
+    })
+    // Reopen the modal with the same data
+    setModalState(prev => ({ ...prev, isOpen: true }))
   }
 
   const closeOccurrences = () => {
@@ -111,11 +171,7 @@ export default function Overview() {
       {/* Summary Cards */}
       <div className={styles.summaryGrid}>
         <div 
-          className={`${styles.summaryCard} ${
-            qualityScore > 75 ? styles.qualityGood : 
-            qualityScore > 50 ? styles.qualityMedium : 
-            styles.qualityPoor
-          }`}
+          className={`${styles.summaryCard} ${styles[getQualityClass(qualityScore, qualityThresholds.quality_score, true)]}`}
         >
           <div className={styles.cardIcon}>
             <svg fill="currentColor" viewBox="0 0 20 20">
@@ -128,8 +184,10 @@ export default function Overview() {
           </div>
         </div>
 
-        <div className={styles.summaryCard}>
-          <div className={`${styles.cardIcon} ${styles.warningIcon}`}>
+        <div 
+          className={`${styles.summaryCard} ${styles[getQualityClass(duplicatedCodePercentage, qualityThresholds.duplicated_code)]}`}
+        >
+          <div className={styles.cardIcon}>
             <svg fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
             </svg>
@@ -140,8 +198,10 @@ export default function Overview() {
           </div>
         </div>
 
-        <div className={styles.summaryCard}>
-          <div className={`${styles.cardIcon} ${styles.infoIcon}`}>
+        <div 
+          className={`${styles.summaryCard} ${styles[getQualityClass(avgLinesPerFunction, qualityThresholds.avg_lines_per_function)]}`}
+        >
+          <div className={styles.cardIcon}>
             <svg fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
             </svg>
@@ -152,8 +212,10 @@ export default function Overview() {
           </div>
         </div>
 
-        <div className={styles.summaryCard}>
-          <div className={`${styles.cardIcon} ${styles.successIcon}`}>
+        <div 
+          className={`${styles.summaryCard} ${styles[getQualityClass(avgLinesPerClass, qualityThresholds.avg_lines_per_class)]}`}
+        >
+          <div className={styles.cardIcon}>
             <svg fill="currentColor" viewBox="0 0 20 20">
               <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -180,7 +242,7 @@ export default function Overview() {
                   <div key={name} className={styles.listItem}>
                     <div className={styles.listRank}>{index + 1}</div>
                     <div className={styles.listContent}>
-                      <p className={styles.listTitle}>{name.replaceAll('-', ' ')}</p>
+                      <p className={styles.listTitleCapitalized}>{name.replaceAll('-', ' ')}</p>
                     </div>
                     <div className={`${styles.listBadge} ${count > 10 ? styles.badgeHigh : count > 5 ? styles.badgeMedium : styles.badgeLow}`}>
                       {count}
@@ -273,6 +335,89 @@ export default function Overview() {
             </div>
           </div>
         </div>
+
+        {/* Code Duplication Card */}
+        <div className={`${styles.card} ${styles.clickableCard}`} 
+             onClick={handleDuplicatedFilesClick}>
+          <div className={styles.cardHeader}>
+            <h3>Code Duplication Analysis</h3>
+
+          </div>
+          <div className={styles.cardBody}>
+            {duplicationsData.length > 0 ? (
+              <div className={styles.listContainer}>
+                <div className={styles.duplicationStats}>
+                  <div className={styles.statRow}>
+                    <span>Total Duplications:</span>
+                    <span>{duplicationsData.length}</span>
+                  </div>
+                  <div className={styles.statRow}>
+                    <span>Files Affected:</span>
+                    <span>{data['duplication_summary']['files_affected'] || 0}</span>
+                  </div>
+                  {data['duplication_summary'].percentage !== undefined && (
+                    <div className={styles.statRow}>
+                      <span>Code Duplicated:</span>
+                      <span>{data['duplication_summary'].percentage}%</span>
+                    </div>
+                  )}
+                </div>
+                <div className={styles.clickHint}>
+                  <p>Click to view all duplications</p>
+                </div>
+              </div>
+            ) : mostDuplicatedFiles.length > 0 ? (
+              <div className={styles.listContainer}>
+                {mostDuplicatedFiles.slice(0, 5).map((file, index) => {
+                  const fileName = file.file_name.split('/').pop()
+                  const duplicatedLines = file.total_duplicated_lines || 0
+                  const duplicateCount = file.duplication_count || 0
+                  return (
+                    <div key={file.file_name} className={styles.listItem}>
+                      <div className={styles.listRank}>{index + 1}</div>
+                      <div className={styles.listContent}>
+                        <p className={styles.listTitle}>{fileName}</p>
+                        <p className={styles.listSubtitle}>{duplicatedLines} duplicated lines</p>
+                      </div>
+                      <div className={`${styles.listBadge} ${duplicateCount > 5 ? styles.badgeHigh : duplicateCount > 2 ? styles.badgeMedium : styles.badgeLow}`}>
+                        {duplicateCount}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className={styles.emptyState}>
+                {duplicationSummary.total_files !== undefined ? (
+                  <div className={styles.duplicationStats}>
+                    <div className={styles.statRow}>
+                      <span>Files Analyzed:</span>
+                      <span>{duplicationSummary.total_files || 0}</span>
+                    </div>
+                    <div className={styles.statRow}>
+                      <span>Duplicated Files:</span>
+                      <span>{duplicationSummary.duplicated_files || 0}</span>
+                    </div>
+                    <div className={styles.statRow}>
+                      <span>Total Duplicates:</span>
+                      <span>{duplicationSummary.total_duplicates || 0}</span>
+                    </div>
+                    {duplicationSummary.total_duplicates === 0 && (
+                      <div className={styles.successMessage}>
+                        <svg fill="currentColor" viewBox="0 0 20 20" className={styles.successIcon}>
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                        </svg>
+                        No duplicated code found!
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p>Duplication analysis not available</p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Treemap Section */}
@@ -302,6 +447,10 @@ export default function Overview() {
               className={styles.treemapFixed}
               data={data["treemap"]} 
               showColorbar={true}
+              minRatio={0}
+              maxRatio={qualityThresholds.treemap_density?.medium || 0.05}
+              minAbsoluteSmells={0}
+              maxAbsoluteSmells={qualityThresholds.treemap_total_smells?.medium || 15}
             />
           </div>
         </div>
@@ -325,11 +474,14 @@ export default function Overview() {
         isOpen={occurrencesState.isOpen} 
         onClose={closeOccurrences} 
         title={`Occurrences: ${occurrencesState.title}`}
+        size={occurrencesState.type === 'duplications' ? 'large' : 'default'}
       >
         <OccurrencesList 
           type={occurrencesState.type}
           identifier={occurrencesState.identifier}
           title={occurrencesState.title}
+          duplicationsData={modalState.type === 'duplications' ? modalState.data : null}
+          onBackToList={occurrencesState.type === 'duplications' ? handleBackToList : null}
         />
       </Modal>
     </div>

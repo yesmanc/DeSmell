@@ -1,11 +1,15 @@
 import styles from './style.module.css'
 
-export default function Modal({ isOpen, onClose, title, children }) {
+export default function Modal({ isOpen, onClose, title, children, size = 'default' }) {
   if (!isOpen) return null
+
+  const modalContentClass = size === 'large' 
+    ? `${styles.modalContent} ${styles.modalContentLarge}`
+    : styles.modalContent
 
   return (
     <div className={styles.modalOverlay} onClick={onClose}>
-      <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+      <div className={modalContentClass} onClick={(e) => e.stopPropagation()}>
         <div className={styles.modalHeader}>
           <h2 className={styles.modalTitle}>{title}</h2>
           <button 

@@ -6,3 +6,7 @@ enable=
     too-many-locals,
     too-many-instance-attributes,
     too-many-statements
+
+[DESIGN]
+max-args=6
+max-statements=20
