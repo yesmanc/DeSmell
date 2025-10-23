@@ -16,6 +16,8 @@ services:
       - 5000:5000
     depends_on:
       - db
+    volumes:
+      - ./backend/clone-repos:/app/clone-repos
     develop:
       watch:
         - action: sync
@@ -28,3 +30,8 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: pass
+    volumes:
+      - mongodb_data:/data/db
+
+volumes:
+  mongodb_data:
