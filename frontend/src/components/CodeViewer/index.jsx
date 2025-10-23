@@ -5,109 +5,109 @@ import styles from './style.module.css'
 export default function CodeViewer({ content, path, line, column, onClose }) {
   const editorRef = useRef(null)
   const monacoRef = useRef(null)
+  const [isContentReady, setIsContentReady] = useState(false)
 
   function handleEditorDidMount(editor, monaco) {
     editorRef.current = editor
     monacoRef.current = monaco
-    if (line && editorRef.current) {
-      // Wait a bit for the editor to fully render
-      setTimeout(() => {
-        const lineNumber = parseInt(line)
-        const columnNumber = parseInt(column) || 1
-        
-        // Set cursor position
-        editorRef.current.setPosition({ 
-          lineNumber: lineNumber, 
-          column: columnNumber 
-        })
-        
-        // Reveal the line in the center of the editor
-        editorRef.current.revealLineInCenter(lineNumber, monaco.editor.ScrollType.Smooth)
-        
-        // Add line highlighting decoration
-        const decorations = editorRef.current.deltaDecorations([], [
-          {
-            range: new monaco.Range(lineNumber, 1, lineNumber, 1),
-            options: {
-              isWholeLine: true,
-              className: 'highlighted-line',
-              glyphMarginClassName: 'highlighted-line-glyph',
-              marginClassName: 'highlighted-line-margin'
-            }
-          }
-        ])
-        
-        // Also add a selection highlight for the specific column position
-        if (columnNumber > 1) {
-          editorRef.current.deltaDecorations([], [
-            {
-              range: new monaco.Range(lineNumber, columnNumber, lineNumber, columnNumber + 1),
-              options: {
-                className: 'highlighted-column',
-                inlineClassName: 'highlighted-column-inline'
-              }
-            }
-          ])
-        }
-        
-        // Focus the editor
-        editorRef.current.focus()
-        
-        // Store decorations for cleanup
-        editorRef.current._highlightDecorations = decorations
-      }, 100)
-    }
+    
+    // Mark content as ready after editor is mounted
+    setIsContentReady(true)
   }
 
-  // Handle cursor positioning when line/column changes
+  // Apply highlighting when content is ready and line is specified
   useEffect(() => {
-    if (editorRef.current && monacoRef.current && line) {
+    if (!isContentReady || !editorRef.current || !monacoRef.current || !line || !content) {
+      return
+    }
+
+    const applyHighlighting = () => {
+      if (!editorRef.current || !monacoRef.current) return
+      
+      // Verify that the editor has the model loaded with content
+      const model = editorRef.current.getModel()
+      if (!model || model.getLineCount() === 0) {
+        // Model not ready yet, try again shortly
+        return false
+      }
+      
       const lineNumber = parseInt(line)
       const columnNumber = parseInt(column) || 1
+      
+      // Verify line number is valid
+      if (lineNumber > model.getLineCount()) {
+        console.warn(`Line ${lineNumber} exceeds file length (${model.getLineCount()} lines)`)
+        return true // Stop retrying
+      }
       
       // Clear previous decorations
       if (editorRef.current._highlightDecorations) {
         editorRef.current.deltaDecorations(editorRef.current._highlightDecorations, [])
       }
       
-      // Set new position and decorations
-      setTimeout(() => {
-        editorRef.current.setPosition({ 
-          lineNumber: lineNumber, 
-          column: columnNumber 
-        })
-        
-        editorRef.current.revealLineInCenter(lineNumber)
-        
-        // Add new decorations
-        const decorations = editorRef.current.deltaDecorations([], [
+      // Set cursor position
+      editorRef.current.setPosition({ 
+        lineNumber: lineNumber, 
+        column: columnNumber 
+      })
+      
+      // Reveal the line in the center of the editor
+      editorRef.current.revealLineInCenter(lineNumber, monacoRef.current.editor.ScrollType.Smooth)
+      
+      // Add line highlighting decoration
+      const decorations = editorRef.current.deltaDecorations([], [
+        {
+          range: new monacoRef.current.Range(lineNumber, 1, lineNumber, 1),
+          options: {
+            isWholeLine: true,
+            className: 'highlighted-line',
+            glyphMarginClassName: 'highlighted-line-glyph',
+            marginClassName: 'highlighted-line-margin'
+          }
+        }
+      ])
+      
+      // Also add a selection highlight for the specific column position
+      if (columnNumber > 1) {
+        editorRef.current.deltaDecorations([], [
           {
-            range: new monacoRef.current.Range(lineNumber, 1, lineNumber, 1),
+            range: new monacoRef.current.Range(lineNumber, columnNumber, lineNumber, columnNumber + 1),
             options: {
-              isWholeLine: true,
-              className: 'highlighted-line',
-              glyphMarginClassName: 'highlighted-line-glyph',
-              marginClassName: 'highlighted-line-margin'
+              className: 'highlighted-column',
+              inlineClassName: 'highlighted-column-inline'
             }
           }
         ])
-        
-        if (columnNumber > 1) {
-          editorRef.current.deltaDecorations([], [
-            {
-              range: new monacoRef.current.Range(lineNumber, columnNumber, lineNumber, columnNumber + 1),
-              options: {
-                className: 'highlighted-column',
-                inlineClassName: 'highlighted-column-inline'
-              }
-            }
-          ])
-        }
-        
-        editorRef.current._highlightDecorations = decorations
-      }, 100)
+      }
+      
+      // Focus the editor
+      editorRef.current.focus()
+      
+      // Store decorations for cleanup
+      editorRef.current._highlightDecorations = decorations
+      
+      return true // Successfully applied
     }
-  }, [line, column])
+
+    // Retry logic with exponential backoff
+    let retryCount = 0
+    const maxRetries = 10
+    const baseDelay = 100
+    
+    const tryApplyHighlighting = () => {
+      const success = applyHighlighting()
+      
+      if (!success && retryCount < maxRetries) {
+        retryCount++
+        const delay = baseDelay * Math.pow(1.5, retryCount) // Exponential backoff
+        timeoutId = setTimeout(tryApplyHighlighting, delay)
+      }
+    }
+    
+    let timeoutId = setTimeout(tryApplyHighlighting, 100)
+    
+    return () => clearTimeout(timeoutId)
+  }, [isContentReady, content, line, column])
 
   // Handle clicks outside the modal to close it
   useEffect(() => {
