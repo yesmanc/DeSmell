@@ -6,45 +6,93 @@ export default function InlineCodeViewer({ content, path, line, highlightStart, 
   const editorRef = useRef(null)
   const monacoRef = useRef(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [isContentReady, setIsContentReady] = useState(false)
 
   function handleEditorDidMount(editor, monaco) {
     editorRef.current = editor
     monacoRef.current = monaco
     setIsLoading(false)
-    
-    if (highlightStart && highlightEnd && editorRef.current) {
-      // Wait a bit for the editor to fully render
-      setTimeout(() => {
-        const startLine = parseInt(highlightStart)
-        const endLine = parseInt(highlightEnd)
-        
-        // Set cursor position to the start of highlighted section
-        editorRef.current.setPosition({ 
-          lineNumber: startLine, 
-          column: 1 
-        })
-        
-        // Reveal the highlighted section in the center
-        editorRef.current.revealLineInCenter(startLine, monaco.editor.ScrollType.Smooth)
-        
-        // Add highlighting decorations for the range
-        const decorations = []
-        for (let lineNumber = startLine; lineNumber <= endLine; lineNumber++) {
-          decorations.push({
-            range: new monaco.Range(lineNumber, 1, lineNumber, 1),
-            options: {
-              isWholeLine: true,
-              className: 'highlighted-line',
-              glyphMarginClassName: 'highlighted-line-glyph',
-              marginClassName: 'highlighted-line-margin'
-            }
-          })
-        }
-        
-        editorRef.current.deltaDecorations([], decorations)
-      }, 100)
-    }
+    setIsContentReady(true)
   }
+
+  // Apply highlighting when content is ready
+  useEffect(() => {
+    if (!isContentReady || !editorRef.current || !monacoRef.current || !highlightStart || !highlightEnd || !content) {
+      return
+    }
+
+    const applyHighlighting = () => {
+      if (!editorRef.current || !monacoRef.current) return
+      
+      // Verify that the editor has the model loaded with content
+      const model = editorRef.current.getModel()
+      if (!model || model.getLineCount() === 0) {
+        // Model not ready yet, try again shortly
+        return false
+      }
+      
+      const startLine = parseInt(highlightStart)
+      const endLine = parseInt(highlightEnd)
+      
+      // Verify line numbers are valid
+      if (endLine > model.getLineCount()) {
+        console.warn(`End line ${endLine} exceeds file length (${model.getLineCount()} lines)`)
+        return true // Stop retrying
+      }
+      
+      // Clear previous decorations
+      if (editorRef.current._highlightDecorations) {
+        editorRef.current.deltaDecorations(editorRef.current._highlightDecorations, [])
+      }
+      
+      // Set cursor position to the start of highlighted section
+      editorRef.current.setPosition({ 
+        lineNumber: startLine, 
+        column: 1 
+      })
+      
+      // Reveal the highlighted section in the center
+      editorRef.current.revealLineInCenter(startLine, monacoRef.current.editor.ScrollType.Smooth)
+      
+      // Add highlighting decorations for the range
+      const decorations = []
+      for (let lineNumber = startLine; lineNumber <= endLine; lineNumber++) {
+        decorations.push({
+          range: new monacoRef.current.Range(lineNumber, 1, lineNumber, 1),
+          options: {
+            isWholeLine: true,
+            className: 'highlighted-line',
+            glyphMarginClassName: 'highlighted-line-glyph',
+            marginClassName: 'highlighted-line-margin'
+          }
+        })
+      }
+      
+      const decorationIds = editorRef.current.deltaDecorations([], decorations)
+      editorRef.current._highlightDecorations = decorationIds
+      
+      return true // Successfully applied
+    }
+
+    // Retry logic with exponential backoff
+    let retryCount = 0
+    const maxRetries = 10
+    const baseDelay = 100
+    
+    const tryApplyHighlighting = () => {
+      const success = applyHighlighting()
+      
+      if (!success && retryCount < maxRetries) {
+        retryCount++
+        const delay = baseDelay * Math.pow(1.5, retryCount) // Exponential backoff
+        timeoutId = setTimeout(tryApplyHighlighting, delay)
+      }
+    }
+    
+    let timeoutId = setTimeout(tryApplyHighlighting, 100)
+    
+    return () => clearTimeout(timeoutId)
+  }, [isContentReady, content, highlightStart, highlightEnd])
 
   const fileName = path ? path.split('/').pop() : 'Unknown file'
   const language = getLanguageFromFilename(fileName)
