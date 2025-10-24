@@ -66,7 +66,7 @@ class UserService:
             payload = {
                 'user_id': str(doc['_id']),
                 'username': username,
-                'exp': datetime.now(timezone.utc) + timedelta(hours=1)
+                'exp': datetime.now(timezone.utc) + timedelta(hours=10)
             }
 
             token = encode(payload, self.SECRET, self.ALGORITHM)
