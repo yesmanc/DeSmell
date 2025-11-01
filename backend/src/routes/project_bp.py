@@ -6,7 +6,7 @@ from flask import request
 token_required = AuthMiddleware()
 projectController = ProjectController()
 
-project_bp = Blueprint('project_bp', __name__, url_prefix='/project')
+project_bp = Blueprint('project_bp', __name__, url_prefix='/api/project')
 
 @project_bp.route("/get-projects", methods=["GET"])
 @token_required

@@ -7,7 +7,7 @@ metricController = MetricController()
 token_required = AuthMiddleware()
 can_access_project = CanAccessProject()
 
-metric_bp = Blueprint('metrics_bp', __name__, url_prefix='/metric')
+metric_bp = Blueprint('metrics_bp', __name__, url_prefix='/api/metric')
 
 @metric_bp.route("/get-infos/<project_id>", methods=['GET'])
 @token_required

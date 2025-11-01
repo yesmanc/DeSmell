@@ -109,6 +109,13 @@ class MetricController:
         if not code_smell:
             return {"message": "code smell is required", "success": False}, 400
 
+        # Get project info and set it in the service
+        result = self.projectService.get_project_by_id(project_id)
+        if not result:
+            return {"message": "could not find project", "success": False}, 500
+        
+        self.metricsService.set_project(project_id, result['path'], result['target_folder'])
+
         result = self.metricsService.get_ocurrences_by_code_smell(project_id, code_smell)
         if not result:
             return {"message": "could not find code smell", "success": False}, 500
@@ -118,6 +125,13 @@ class MetricController:
     def get_ocurrences_by_module(self, project_id, module):
         if not module:
             return {"message": "module is required", "success": False}, 400
+
+        # Get project info and set it in the service
+        result = self.projectService.get_project_by_id(project_id)
+        if not result:
+            return {"message": "could not find project", "success": False}, 500
+        
+        self.metricsService.set_project(project_id, result['path'], result['target_folder'])
 
         result = self.metricsService.get_ocurrences_by_module(project_id, module)
         if not result:

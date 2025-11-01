@@ -1,28 +1,57 @@
+# Development Docker Compose Configuration
 services:
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      target: development
     ports:
       - 5173:5173
     depends_on:
       - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    env_file:
+      - ./frontend/.env
+    environment:
+      - NODE_ENV=development
     develop:
       watch:
         - action: sync
           path: ./frontend/src
           target: /app/src
+          ignore:
+            - node_modules/
+        - action: rebuild
+          path: ./frontend/package.json
+    
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      target: development
     ports:
       - 5000:5000
     depends_on:
       - db
     volumes:
-      - ./backend/clone-repos:/app/clone-repos
+      - ./backend:/app
+      - /app/__pycache__
+    env_file:
+      - ./backend/.env
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=1
     develop:
       watch:
         - action: sync
           path: ./backend/src
           target: /app/src
+          ignore:
+            - __pycache__/
+            - "*.pyc"
+        - action: rebuild
+          path: ./backend/requirements.txt
+    
   db:
     image: mongo:8.0
     ports:
@@ -31,7 +60,7 @@ services:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: pass
     volumes:
-      - mongodb_data:/data/db
+      - mongodb_data_dev:/data/db
 
 volumes:
-  mongodb_data:
+  mongodb_data_dev:

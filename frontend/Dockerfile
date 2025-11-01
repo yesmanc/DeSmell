@@ -1,8 +1,41 @@
-FROM node:24
+# Base stage with common dependencies
+FROM node:24-alpine AS base
 
 WORKDIR /app
+COPY package.json pnpm-lock.yaml ./
+
+# Development stage
+FROM base AS development
+
+RUN npm install -g pnpm && pnpm install
+
 COPY . .
 
-RUN npm install
+EXPOSE 5173
 
-ENTRYPOINT [ "npm", "run", "dev" ]
+CMD ["pnpm", "run", "dev", "--host"]
+
+# Build stage for production
+FROM base AS builder
+
+RUN npm install -g pnpm && pnpm install
+
+COPY . .
+
+# Use production env file for Vite build
+RUN cp .env.production .env
+
+RUN pnpm run build
+
+# Production stage
+FROM nginx:alpine AS production
+
+# Copy built files from builder stage
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Copy custom nginx config
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
