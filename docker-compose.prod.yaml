@@ -10,18 +10,8 @@ services:
     depends_on:
       - backend
     volumes:
-      # SSL certificates
-      - ./certbot/conf:/etc/letsencrypt
-      - ./certbot/www:/var/www/certbot
-    restart: unless-stopped
-    
-  # Certbot for automatic SSL certificate management
-  certbot:
-    image: certbot/certbot
-    volumes:
-      - ./certbot/conf:/etc/letsencrypt
-      - ./certbot/www:/var/www/certbot
-    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+      # Mount SSL certificates from host VM
+      - /etc/letsencrypt:/etc/letsencrypt:ro
     restart: unless-stopped
     
   backend:
