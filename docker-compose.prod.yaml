@@ -1,4 +1,4 @@
-# Production Docker Compose Configuration
+# Production Docker Compose Configuration with SSL
 services:
   frontend:
     build:
@@ -6,8 +6,22 @@ services:
       target: production
     ports:
       - 80:80
+      - 443:443
     depends_on:
       - backend
+    volumes:
+      # SSL certificates
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    restart: unless-stopped
+    
+  # Certbot for automatic SSL certificate management
+  certbot:
+    image: certbot/certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
     restart: unless-stopped
     
   backend:
