@@ -15,10 +15,30 @@ class GitService:
         folder_name = str(uuid.uuid4()) + str(int(time.time()))
         full_path = os.path.join(self.CLONE_DIRECTORY, folder_name)
         try:
-            Repo.clone_from(repo_url, full_path)
+            repo = Repo.clone_from(
+                repo_url,
+                full_path,
+                multi_options=[
+                    "--filter=blob:none",
+                    "--no-checkout",
+                ],
+            )
+            repo.git.sparse_checkout("init", "--no-cone")
+            repo.git.sparse_checkout("set", "**/*.py", "*.py")
+
+            try:
+                current = repo.git.symbolic_ref("--short", "HEAD").strip()
+            except Exception:
+                current = "HEAD"
+            repo.git.checkout(current if current else "HEAD")
+
+            print(f"Successfully cloned repository with only .py files to {full_path}")
             return folder_name
         except Exception as e:
             print(f"Error cloning repository: {e}")
+            if os.path.exists(full_path):
+                import shutil
+                shutil.rmtree(full_path)
             return None
 
     def get_sha_information(self, folder_name):
