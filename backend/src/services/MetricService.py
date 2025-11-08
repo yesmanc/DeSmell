@@ -299,6 +299,32 @@ class MetricService:
         collection = self._get_mongo_collection(collection_name)
         collection.insert_many(document)
 
+    def delete_all_metrics(self, project_id):
+        """
+        Delete all metrics data for a specific project from all collections.
+        
+        Args:
+            project_id (str): The project ID whose metrics should be deleted
+            
+        Returns:
+            dict: Summary of deleted documents from each collection
+        """
+        try:
+            collections_to_clean = ['metrics', 'raw_metrics', 'jscpd_duplications', 'jscpd_summary']
+            deletion_summary = {}
+            
+            for collection_name in collections_to_clean:
+                collection = self._get_mongo_collection(collection_name)
+                result = collection.delete_many({"project_id": project_id})
+                deletion_summary[collection_name] = result.deleted_count
+                print(f"Deleted {result.deleted_count} documents from {collection_name} for project {project_id}")
+            
+            return deletion_summary
+            
+        except Exception as e:
+            print(f'Error deleting metrics for project {project_id}: {e}')
+            raise
+
     def calculate_most_common_antipatterns(self):
         pipeline = [
             {"$match": {

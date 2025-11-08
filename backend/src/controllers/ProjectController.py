@@ -3,12 +3,14 @@ from flask import request, g
 from src.services.GitService import GitService
 from src.services.ProjectService import ProjectService
 from src.services.UserService import UserService
+from src.services.MetricService import MetricService
 
 class ProjectController:
     def __init__(self):
         self.projectService = ProjectService()
         self.userService = UserService()
         self.gitService = GitService()
+        self.metricService = MetricService()
 
     def get_projects(self):
         projects = self.projectService.get_projects(g.user_id)
@@ -63,7 +65,7 @@ class ProjectController:
 
     def delete_project(self, project_id):
         """
-        Delete a project and its associated cloned repository.
+        Delete a project and its associated cloned repository and metrics.
         """
         try:
             # Delete the project from database and get project data
@@ -71,6 +73,14 @@ class ProjectController:
             
             if not project:
                 return {"message": "Project not found or unauthorized", "success": False}, 404
+            
+            # Clean up all metrics data for this project
+            try:
+                metrics_deletion = self.metricService.delete_all_metrics(project_id)
+                print(f"Deleted metrics for project {project_id}: {metrics_deletion}")
+            except Exception as e:
+                print(f"Warning: Failed to clean up metrics for project {project_id}: {e}")
+                # Don't fail the request if metrics cleanup fails
             
             # Clean up the cloned repository folder
             folder_name = project['path']
