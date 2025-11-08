@@ -18,11 +18,6 @@ def get_projects():
 def clone_repo():
     return projectController.clone()
 
-@project_bp.route("/select-folder", methods=["POST"])
-@token_required
-def select_folder():
-    return projectController.select_folder()
-
 @project_bp.route("/<project_id>/file", methods=["GET"])
 @token_required
 def get_file_content(project_id):

@@ -27,30 +27,6 @@ def test_clone_repo(client, mocker: MockerFixture):
 
     mock_clone_repo.assert_called_once_with('https://hostname/repository.git')
 
-def test_select_folder(client, mocker: MockerFixture):
-    """Test selecting a folder to run the metrics"""
-
-    mock_sha_info = mocker.patch(f"{CONTROLLER_PATH}.ut.get_sha_information")
-    mock_sha_info.return_value = 'randomsha'
-
-    mock_project_name = mocker.patch(f"{CONTROLLER_PATH}.ut.get_project_name")
-    mock_project_name.return_value = 'my-project'
-
-    mock_make_token = mocker.patch(f"{CONTROLLER_PATH}.auth.make_token")
-    mock_make_token.return_value = 'randomtoken'
-
-    response = client.post(f'{ROUTE_BP}/select-folder', json='folder')
-
-    assert response.status_code == 200
-    assert response.json == {'message': 'ok', 'token': 'randomtoken'}
-
-    expected_payload = {
-        "repo-name": 'my-project',
-        "folder": 'folder',
-        "hash": 'randomsha',
-    }
-    mock_make_token.assert_called_once_with(expected_payload)
-
 def test_get_info(client, mocker: MockerFixture):
     """Test getting info from repository (project name)"""
 

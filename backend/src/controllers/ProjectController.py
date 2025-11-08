@@ -30,20 +30,6 @@ class ProjectController:
         dirs = self.gitService.get_directory_structure(folder_name)
         return {"message": "ok", "dirs": dirs, "projectId": project_id, "success": True}, 200
 
-    def select_folder(self):
-        """
-        This route selects a folder to be used for the project.
-        """
-        body = request.get_json()
-        folder = body['folder']
-        project_id = body['projectId']
-        result = self.projectService.select_project_folder(folder, project_id)
-
-        if not result:
-            return {"message": "could not select folder", "success": False}, 500
-
-        return {'message': 'ok'}, 200
-
     def get_file_content(self, project_id, file_path):
         """
         Get the content of a file from a project's repository.
@@ -60,18 +46,6 @@ class ProjectController:
             
             # Get file content from the cloned repository
             folder_name = project['path']
-            
-            # If the project has a target_folder, we need to adjust the file path
-            if 'target_folder' in project and project['target_folder']:
-                target_folder = project['target_folder']
-                
-                # If the file_path starts with the target_folder, it's already correct
-                # If not, we need to prepend the target_folder
-                if not file_path.startswith(target_folder + '/'):
-                    # Remove the target_folder from the beginning of file_path if it exists
-                    if file_path.startswith(target_folder):
-                        file_path = file_path[len(target_folder):].lstrip('/')
-                    # Don't prepend target_folder since the path already includes it
             
             content = self.gitService.get_file_content(folder_name, file_path)
             

@@ -35,7 +35,7 @@ class ProjectService:
         try:
             result = self.collection.find_one(
                 {'_id': ObjectId(project_id)},
-            {'path': 1, 'target_folder': 1, 'name': 1, 'quality_constants': 1, 'quality_thresholds': 1}
+            {'path': 1, 'name': 1, 'quality_constants': 1, 'quality_thresholds': 1}
             )
             
             if result:
@@ -118,19 +118,7 @@ class ProjectService:
 
         return str(result.inserted_id)
 
-    def select_project_folder(self, target_folder, project_id):
-        try:
-            result = self.collection.update_one(
-                {'_id': ObjectId(project_id)},
-                {'$set': {
-                    'target_folder': target_folder
-                }}
-            )
-            return result.modified_count > 0
-        except Exception as e:
-            print(f'Error type: {type(e).__name__}')
-            print(f'Error: {e}')
-            return False
+
 
     def set_project_as_active(self, project_id):
         try:

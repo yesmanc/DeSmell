@@ -24,7 +24,7 @@ class MetricController:
         if not result:
             return {"message": "could not find project", "success": False}, 500
 
-        self.metricsService.set_project(project_id, result['path'], result['target_folder'])
+        self.metricsService.set_project(project_id, result['path'])
 
         is_project_active = self.projectService.is_project_active(project_id)
         if not is_project_active:
@@ -114,7 +114,7 @@ class MetricController:
         if not result:
             return {"message": "could not find project", "success": False}, 500
         
-        self.metricsService.set_project(project_id, result['path'], result['target_folder'])
+        self.metricsService.set_project(project_id, result['path'])
 
         result = self.metricsService.get_ocurrences_by_code_smell(project_id, code_smell)
         if not result:
@@ -131,7 +131,7 @@ class MetricController:
         if not result:
             return {"message": "could not find project", "success": False}, 500
         
-        self.metricsService.set_project(project_id, result['path'], result['target_folder'])
+        self.metricsService.set_project(project_id, result['path'])
 
         result = self.metricsService.get_ocurrences_by_module(project_id, module)
         if not result:
@@ -147,7 +147,7 @@ class MetricController:
         if not result:
             return {"message": "could not find project", "success": False}, 500
 
-        self.metricsService.set_project(project_id, result['path'], result['target_folder'])
+        self.metricsService.set_project(project_id, result['path'])
 
         # Run jscpd analysis
         jscpd_result = self.metricsService.run_jscpd()
@@ -164,7 +164,7 @@ class MetricController:
         if not result:
             return {"message": "could not find project", "success": False}, 500
 
-        self.metricsService.set_project(project_id, result['path'], result['target_folder'])
+        self.metricsService.set_project(project_id, result['path'])
         summary = self.metricsService.get_jscpd_summary()
         
         if not summary:
@@ -180,7 +180,7 @@ class MetricController:
         if not result:
             return {"message": "could not find project", "success": False}, 500
 
-        self.metricsService.set_project(project_id, result['path'], result['target_folder'])
+        self.metricsService.set_project(project_id, result['path'])
         duplications = self.metricsService.get_jscpd_duplications()
 
         return {'duplications': duplications, 'message': 'ok'}, 200
@@ -193,7 +193,7 @@ class MetricController:
         if not result:
             return {"message": "could not find project", "success": False}, 500
 
-        self.metricsService.set_project(project_id, result['path'], result['target_folder'])
+        self.metricsService.set_project(project_id, result['path'])
         most_duplicated = self.metricsService.get_most_duplicated_files()
 
         return {'most_duplicated_files': most_duplicated, 'message': 'ok'}, 200

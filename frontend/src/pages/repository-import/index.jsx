@@ -70,25 +70,7 @@ const submitForm = async (previous, formData) => {
 
     const cloneData = await cloneResponse.json()
     
-    // Then immediately select the current directory '.'
-    const selectResponse = await fetch(`${VITE_API_URL}/project/select-folder`, {
-      method: 'POST',
-      body: JSON.stringify({
-        "folder": ".",
-        "projectId": cloneData.projectId,
-      }),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      }
-    })
-    
-    if (!selectResponse.ok) {
-      const errorData = await selectResponse.json().catch(() => ({}))
-      throw new Error(errorData.message || 'Failed to select folder')
-    }
-    
-    // Return success with project ID
+    // Return success with project ID (no folder selection needed anymore)
     return { 
       success: true,
       projectId: cloneData.projectId

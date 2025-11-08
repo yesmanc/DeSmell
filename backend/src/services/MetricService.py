@@ -17,7 +17,6 @@ class MetricService:
         self.collection = self._get_mongo_collection('metrics')
         self.project_id = None
         self.project_path = None
-        self.target_folder = None
 
     def _get_mongo_collection(self, collection_name):
         if not (self.MONGO_URL and self.MONGO_DB):
@@ -25,14 +24,13 @@ class MetricService:
         client = MongoClient(self.MONGO_URL)
         return client[self.MONGO_DB][collection_name]
 
-    def set_project(self, project_id, project_path, project_folder):
+    def set_project(self, project_id, project_path):
         self.project_id = project_id
         self.project_path = project_path
-        self.target_folder = project_folder
 
     def run_linter(self):
         try:
-            print('Running pylint on project at:', f"./{self.CLONE_DIRECTORY}/{self.project_path}/{self.target_folder}")
+            print('Running pylint on project at:', f"./{self.CLONE_DIRECTORY}/{self.project_path}")
             output_stream = StringIO()
             old_sysout = sys.stdout
             sys.stdout = output_stream
@@ -41,7 +39,7 @@ class MetricService:
                 '--rcfile=./src/services/pylintrc', 
                 '--enable-all-extensions', 
                 '--output-format=json',
-                f"./{self.CLONE_DIRECTORY}/{self.project_path}/{self.target_folder}",
+                f"./{self.CLONE_DIRECTORY}/{self.project_path}",
             ]
             Run(pylint_args, reporter=reporter, exit=False)
 
@@ -70,7 +68,7 @@ class MetricService:
         and save results to MongoDB
         """
         try:
-            project_path = f"./{self.CLONE_DIRECTORY}/{self.project_path}/{self.target_folder}"
+            project_path = f"./{self.CLONE_DIRECTORY}/{self.project_path}"
             print(f'Running jscpd on project at: {project_path}')
             
             # Create a temporary directory for jscpd output
@@ -367,7 +365,7 @@ class MetricService:
         total_classes = 0
         total_functions = 0
 
-        if not (self.CLONE_DIRECTORY and self.project_path and self.target_folder):
+        if not (self.CLONE_DIRECTORY and self.project_path):
             raise Exception("Could not load env variables")
 
         queue = [os.path.join(self.CLONE_DIRECTORY, self.project_path)]
