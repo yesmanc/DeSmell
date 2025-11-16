@@ -37,6 +37,13 @@ header {
       font-size: 1.5rem;
     }
 
+    .headerButtons {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-left: auto;
+    }
+
     .backButton {
       display: inline-flex;
       align-items: center;
@@ -44,7 +51,6 @@ header {
       font-size: 0.875rem;
       font-weight: 500;
       padding: 0.5rem 1rem;
-      margin-left: auto;
       
       background-color: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -66,6 +72,40 @@ header {
 
     .backButton:active {
       transform: translateY(0);
+    }
+
+    .repoButton {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      
+      background-color: #0f172a;
+      border: 1px solid #0f172a;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .repoButton:hover {
+      background-color: #1e293b;
+      border-color: #1e293b;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .repoButton:active {
+      transform: translateY(0);
+    }
+
+    .repoIcon {
+      width: 16px;
+      height: 16px;
     }
   }
 

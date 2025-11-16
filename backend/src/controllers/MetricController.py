@@ -15,7 +15,11 @@ class MetricController:
         if not result:
             return {"message": "could not find project", "success": False}, 500
 
-        return {'project-name': result['name'], 'message': 'ok'}, 200
+        return {
+            'project-name': result['name'], 
+            'repository_url': result.get('repository_url'),
+            'message': 'ok'
+        }, 200
 
     def get_data(self, project_id):
         print(f"I will run in this project: {project_id}")

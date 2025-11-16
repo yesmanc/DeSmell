@@ -36,7 +36,7 @@ class ProjectService:
         try:
             result = self.collection.find_one(
                 {'_id': ObjectId(project_id)},
-            {'path': 1, 'name': 1, 'quality_constants': 1, 'quality_thresholds': 1}
+            {'path': 1, 'name': 1, 'quality_constants': 1, 'quality_thresholds': 1, 'repository_url': 1}
             )
             
             if result:
@@ -54,7 +54,7 @@ class ProjectService:
             print(f'Error: {e}')
             return None
 
-    def create_project(self, folder_name, project_name, user_id, quality_constants=None, quality_thresholds=None, description=""):
+    def create_project(self, folder_name, project_name, user_id, quality_constants=None, quality_thresholds=None, description="", repository_url=None):
         """
         Create a new project with quality metric constants and thresholds.
         
@@ -65,6 +65,7 @@ class ProjectService:
             quality_constants (dict, optional): Constants for quality metrics calculation
             quality_thresholds (dict, optional): Thresholds for quality metric color coding
             description (str, optional): Project description (extracted from README)
+            repository_url (str, optional): The repository URL (GitHub/GitLab)
             
         Returns:
             str: The ID of the newly created project
@@ -115,6 +116,7 @@ class ProjectService:
             'user_id': user_id,
             'active': False,
             'description': description,
+            'repository_url': repository_url,
             'quality_constants': quality_constants,
             'quality_thresholds': quality_thresholds
         })

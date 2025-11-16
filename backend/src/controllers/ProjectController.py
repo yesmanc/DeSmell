@@ -28,10 +28,13 @@ class ProjectController:
         # Extract description from README
         description = self.gitService.get_readme_description(folder_name)
         
+        # Get repository URL for linking back to source
+        repository_url = self.gitService.get_repository_url(folder_name)
+        
         # Check if quality constants are provided in the request
         quality_constants = body.get('quality_constants')
         
-        project_id = self.projectService.create_project(folder_name, project_name, g.user_id, quality_constants, None, description)
+        project_id = self.projectService.create_project(folder_name, project_name, g.user_id, quality_constants, None, description, repository_url)
         dirs = self.gitService.get_directory_structure(folder_name)
         return {"message": "ok", "dirs": dirs, "projectId": project_id, "success": True}, 200
 

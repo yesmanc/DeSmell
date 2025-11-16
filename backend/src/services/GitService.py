@@ -50,6 +50,33 @@ class GitService:
         url = repo.remotes.origin.url
         project_name = url.split('/')[-1].replace('.git', '')
         return project_name
+    
+    def get_repository_url(self, folder_name):
+        """
+        Get the repository URL from the cloned repo.
+        
+        Args:
+            folder_name (str): The folder name where the repo is cloned
+            
+        Returns:
+            str: The repository URL (cleaned for web viewing)
+        """
+        try:
+            repo = Repo(f"{self.CLONE_DIRECTORY}/{folder_name}")
+            url = repo.remotes.origin.url
+            
+            # Convert git@ URLs to https:// URLs for web viewing
+            if url.startswith('git@'):
+                # git@github.com:user/repo.git -> https://github.com/user/repo
+                url = url.replace(':', '/').replace('git@', 'https://')
+            
+            # Remove .git suffix if present
+            url = url.replace('.git', '')
+            
+            return url
+        except Exception as e:
+            print(f"Error getting repository URL: {e}")
+            return None
 
     def get_directory_structure(self, folder_name):
         top_level = ['.']
