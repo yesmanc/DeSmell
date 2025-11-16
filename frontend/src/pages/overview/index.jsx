@@ -180,7 +180,15 @@ export default function Overview() {
           </div>
           <div className={styles.cardContent}>
             <p className={styles.cardValue}>{qualityScore}%</p>
-            <p className={styles.cardLabel}>Quality Score</p>
+            <p className={styles.cardLabel}>
+              Quality Score
+              <span className={styles.tooltip}>
+                <svg className={styles.tooltipIcon} fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+                </svg>
+                <span className={styles.tooltipText}>Overall code quality based on issues, class size, and function complexity</span>
+              </span>
+            </p>
           </div>
         </div>
 
@@ -194,7 +202,15 @@ export default function Overview() {
           </div>
           <div className={styles.cardContent}>
             <p className={styles.cardValue}>{duplicatedCodePercentage}%</p>
-            <p className={styles.cardLabel}>Duplicated Code</p>
+            <p className={styles.cardLabel}>
+              Duplicated Code
+              <span className={styles.tooltip}>
+                <svg className={styles.tooltipIcon} fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+                </svg>
+                <span className={styles.tooltipText}>Percentage of code lines that are part of duplicated blocks</span>
+              </span>
+            </p>
           </div>
         </div>
 
@@ -208,7 +224,15 @@ export default function Overview() {
           </div>
           <div className={styles.cardContent}>
             <p className={styles.cardValue}>{avgLinesPerFunction}</p>
-            <p className={styles.cardLabel}>Avg Lines/Function</p>
+            <p className={styles.cardLabel}>
+              Avg Lines/Function
+              <span className={styles.tooltip}>
+                <svg className={styles.tooltipIcon} fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+                </svg>
+                <span className={styles.tooltipText}>Average number of lines per function - shorter is better</span>
+              </span>
+            </p>
           </div>
         </div>
 
@@ -222,7 +246,15 @@ export default function Overview() {
           </div>
           <div className={styles.cardContent}>
             <p className={styles.cardValue}>{avgLinesPerClass}</p>
-            <p className={styles.cardLabel}>Avg Lines/Class</p>
+            <p className={styles.cardLabel}>
+              Avg Lines/Class
+              <span className={styles.tooltip}>
+                <svg className={styles.tooltipIcon} fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+                </svg>
+                <span className={styles.tooltipText}>Average number of lines per class - smaller classes are easier to maintain</span>
+              </span>
+            </p>
           </div>
         </div>
       </div>
