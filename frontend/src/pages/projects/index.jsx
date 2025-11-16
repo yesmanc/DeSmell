@@ -13,6 +13,7 @@ export default function Projects() {
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [projectToDelete, setProjectToDelete] = useState(null)
   const [refreshTrigger, setRefreshTrigger] = useState(0)
+  const [expandedDescriptions, setExpandedDescriptions] = useState(new Set())
 
   const token = localStorage.getItem('token')
   const request = {
@@ -63,6 +64,37 @@ export default function Projects() {
   const cancelDelete = () => {
     setShowDeleteModal(false)
     setProjectToDelete(null)
+  }
+
+  const toggleDescription = (projectId) => {
+    setExpandedDescriptions(prev => {
+      const newSet = new Set(prev)
+      if (newSet.has(projectId)) {
+        newSet.delete(projectId)
+      } else {
+        newSet.add(projectId)
+      }
+      return newSet
+    })
+  }
+
+  const getDisplayDescription = (description, projectId) => {
+    const MAX_LENGTH = 120
+    if (!description || description === 'No description available') {
+      return 'No description available'
+    }
+    
+    const isExpanded = expandedDescriptions.has(projectId)
+    
+    if (description.length <= MAX_LENGTH) {
+      return description
+    }
+    
+    if (isExpanded) {
+      return description
+    }
+    
+    return description.substring(0, MAX_LENGTH) + '...'
   }
 
   return (
@@ -144,7 +176,15 @@ export default function Projects() {
                 <div className={styles.cardContent}>
                   <h3 className={styles.projectName}>{project['name']}</h3>
                   <p className={styles.projectDescription}>
-                    {project['description'] || 'No description available'}
+                    {getDisplayDescription(project['description'], project['id'])}
+                    {project['description'] && project['description'] !== 'No description available' && project['description'].length > 120 && (
+                      <button 
+                        className={styles.readMoreButton}
+                        onClick={() => toggleDescription(project['id'])}
+                      >
+                        {expandedDescriptions.has(project['id']) ? 'Show less' : 'Read more'}
+                      </button>
+                    )}
                   </p>
                 </div>
 

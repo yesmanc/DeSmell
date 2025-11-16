@@ -300,6 +300,24 @@
   line-height: 1.5;
 }
 
+.readMoreButton {
+  display: inline;
+  background: none;
+  border: none;
+  color: #3b82f6;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 0.25rem;
+  transition: color 0.2s ease-in-out;
+}
+
+.readMoreButton:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
 /* Card footer */
 .cardFooter {
   display: flex;

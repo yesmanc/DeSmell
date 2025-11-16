@@ -26,7 +26,8 @@ class ProjectService:
             projects.append({
                 "id": str(doc['_id']),
                 "name": doc['name'],
-                "path": doc['path']
+                "path": doc['path'],
+                "description": doc.get('description', '')
             })
 
         return projects
@@ -53,7 +54,7 @@ class ProjectService:
             print(f'Error: {e}')
             return None
 
-    def create_project(self, folder_name, project_name, user_id, quality_constants=None, quality_thresholds=None):
+    def create_project(self, folder_name, project_name, user_id, quality_constants=None, quality_thresholds=None, description=""):
         """
         Create a new project with quality metric constants and thresholds.
         
@@ -63,6 +64,7 @@ class ProjectService:
             user_id (str): The ID of the user who owns the project
             quality_constants (dict, optional): Constants for quality metrics calculation
             quality_thresholds (dict, optional): Thresholds for quality metric color coding
+            description (str, optional): Project description (extracted from README)
             
         Returns:
             str: The ID of the newly created project
@@ -112,6 +114,7 @@ class ProjectService:
             'name': project_name,
             'user_id': user_id,
             'active': False,
+            'description': description,
             'quality_constants': quality_constants,
             'quality_thresholds': quality_thresholds
         })

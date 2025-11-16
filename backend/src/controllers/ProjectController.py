@@ -25,10 +25,13 @@ class ProjectController:
         folder_name = self.gitService.clone_repository(body['url'])
         project_name = self.gitService.get_project_name(folder_name)
         
+        # Extract description from README
+        description = self.gitService.get_readme_description(folder_name)
+        
         # Check if quality constants are provided in the request
         quality_constants = body.get('quality_constants')
         
-        project_id = self.projectService.create_project(folder_name, project_name, g.user_id, quality_constants)
+        project_id = self.projectService.create_project(folder_name, project_name, g.user_id, quality_constants, None, description)
         dirs = self.gitService.get_directory_structure(folder_name)
         return {"message": "ok", "dirs": dirs, "projectId": project_id, "success": True}, 200
 
