@@ -7,3 +7,5 @@ pymongo
 GitPython
 astroid
 bcrypt
+nbconvert
+jupyter

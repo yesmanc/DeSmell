@@ -8,6 +8,7 @@ from io import StringIO
 from pylint.lint import Run
 from pylint.reporters.json_reporter import JSON2Reporter
 from pymongo import MongoClient
+from nbconvert import PythonExporter
 
 class MetricService:
     def __init__(self):
@@ -28,8 +29,54 @@ class MetricService:
         self.project_id = project_id
         self.project_path = project_path
 
+    def convert_notebooks_to_python(self):
+        """
+        Find all .ipynb files in the project directory and convert them to .py files
+        using nbconvert. The .py files are created in the same directory as the notebooks.
+        """
+        try:
+            project_full_path = os.path.join(self.CLONE_DIRECTORY, self.project_path)
+            print(f'Searching for Jupyter notebooks in: {project_full_path}')
+            
+            converted_count = 0
+            exporter = PythonExporter()
+            
+            # Walk through all directories in the project
+            for root, dirs, files in os.walk(project_full_path):
+                for file in files:
+                    if file.endswith('.ipynb'):
+                        notebook_path = os.path.join(root, file)
+                        output_path = notebook_path.replace('.ipynb', '.py')
+                        
+                        try:
+                            # Convert notebook to Python script
+                            print(f'Converting notebook: {notebook_path}')
+                            (body, resources) = exporter.from_filename(notebook_path)
+                            
+                            # Write the converted Python code
+                            with open(output_path, 'w', encoding='utf-8') as f:
+                                f.write(body)
+                            
+                            converted_count += 1
+                            print(f'Successfully converted: {file} -> {os.path.basename(output_path)}')
+                            
+                        except Exception as e:
+                            print(f'Error converting notebook {notebook_path}: {e}')
+                            # Continue with other notebooks even if one fails
+                            continue
+            
+            print(f'Notebook conversion complete. Converted {converted_count} file(s)')
+            return True
+            
+        except Exception as e:
+            print(f'Error in notebook conversion process: {e}')
+            return False
+
     def run_linter(self):
         try:
+            # Convert any Jupyter notebooks to Python files before linting
+            self.convert_notebooks_to_python()
+            
             print('Running pylint on project at:', f"./{self.CLONE_DIRECTORY}/{self.project_path}")
             output_stream = StringIO()
             old_sysout = sys.stdout
@@ -81,8 +128,8 @@ class MetricService:
                 '--format', 'python',
                 '--reporters', 'json',
                 '--output', temp_output_dir,
-                '--min-lines', '5',  # Minimum lines to consider as duplication
-                '--min-tokens', '50',  # Minimum tokens to consider as duplication
+                '--min-lines', '3',  # Minimum lines to consider as duplication
+                '--min-tokens', '30',  # Minimum tokens to consider as duplication
                 project_path
             ]
             

@@ -24,7 +24,7 @@ class GitService:
                 ],
             )
             repo.git.sparse_checkout("init", "--no-cone")
-            repo.git.sparse_checkout("set", "**/*.py", "*.py", "README*", "readme*", "Readme*")
+            repo.git.sparse_checkout("set", "**/*.py", "*.py", "**/*.ipynb", "*.ipynb", "README*", "readme*", "Readme*")
 
             try:
                 current = repo.git.symbolic_ref("--short", "HEAD").strip()
