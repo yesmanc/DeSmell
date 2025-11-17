@@ -81,8 +81,8 @@ class MetricService:
                 '--format', 'python',
                 '--reporters', 'json',
                 '--output', temp_output_dir,
-                '--min-lines', '2',  # Minimum lines to consider as duplication
-                '--min-tokens', '3',  # Minimum tokens to consider as duplication
+                '--min-lines', '5',  # Minimum lines to consider as duplication
+                '--min-tokens', '50',  # Minimum tokens to consider as duplication
                 project_path
             ]
             
