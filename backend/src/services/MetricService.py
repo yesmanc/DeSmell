@@ -331,6 +331,12 @@ class MetricService:
                 },
                 "total_functions": {
                     "$sum": "$num_functions"
+                },
+                "total_class_lines": {
+                    "$sum": "$class_lines"
+                },
+                "total_function_lines": {
+                    "$sum": "$function_lines"
                 }
             }}
         ]
@@ -340,7 +346,13 @@ class MetricService:
         result = list(cursor)
         if result:
             result = result[0]
-            return [result['total_lines'], result['total_classes'], result['total_functions']]
+            return [
+                result['total_lines'], 
+                result['total_classes'], 
+                result['total_functions'],
+                result.get('total_class_lines', 0),
+                result.get('total_function_lines', 0)
+            ]
 
     def save_metrics(self, document, collection_name):
         collection = self._get_mongo_collection(collection_name)
@@ -473,22 +485,53 @@ class MetricService:
 
         class_count = 0
         function_count = 0
+        class_lines = 0
+        function_lines = 0
 
-        for node in ast.walk(tree):
+        # Count lines within each class and top-level function
+        for node in tree.body:
             if isinstance(node, ast.ClassDef):
                 class_count += 1
+                # Count lines in the class (from start to end line)
+                if hasattr(node, 'end_lineno') and hasattr(node, 'lineno'):
+                    class_lines += self._count_non_empty_lines(lines, node.lineno - 1, node.end_lineno)
+                    
             elif isinstance(node, ast.FunctionDef) or isinstance(node, ast.AsyncFunctionDef):
                 function_count += 1
+                # Count lines in top-level functions
+                if hasattr(node, 'end_lineno') and hasattr(node, 'lineno'):
+                    function_lines += self._count_non_empty_lines(lines, node.lineno - 1, node.end_lineno)
+        
+        # Count methods within classes (not nested functions within methods)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef):
+                for item in node.body:
+                    if isinstance(item, ast.FunctionDef) or isinstance(item, ast.AsyncFunctionDef):
+                        function_count += 1
+                        # Count lines in methods
+                        if hasattr(item, 'end_lineno') and hasattr(item, 'lineno'):
+                            function_lines += self._count_non_empty_lines(lines, item.lineno - 1, item.end_lineno)
 
         self.save_metrics([{
             "path": filepath,
             "num_lines": num_lines,
             "num_classes": class_count,
             "num_functions": function_count,
+            "class_lines": class_lines,
+            "function_lines": function_lines,
             "project_id": self.project_id
         }], 'raw_metrics')
 
         return num_lines, class_count, function_count
+    
+    def _count_non_empty_lines(self, lines, start_idx, end_idx):
+        """Count non-empty, non-comment lines in a range."""
+        count = 0
+        for i in range(start_idx, min(end_idx, len(lines))):
+            stripped_line = lines[i].strip()
+            if stripped_line and not stripped_line.startswith('#'):
+                count += 1
+        return count
 
     def get_treemap_data(self):
         pipeline = [
@@ -638,6 +681,8 @@ class MetricService:
         total_lines = raw_metrics[0]
         total_classes = raw_metrics[1]
         total_functions = raw_metrics[2]
+        total_class_lines = raw_metrics[3]
+        total_function_lines = raw_metrics[4]
         
         # Get total code smells
         pipeline = [
@@ -653,8 +698,8 @@ class MetricService:
         
         # Calculate metrics
         issues_density = (total_code_smells / total_lines) * 100 if total_lines > 0 else 0
-        avg_lines_per_class = total_lines / total_classes if total_classes > 0 else 0
-        avg_lines_per_function = total_lines / total_functions if total_functions > 0 else 0
+        avg_lines_per_class = total_class_lines / total_classes if total_classes > 0 else 0
+        avg_lines_per_function = total_function_lines / total_functions if total_functions > 0 else 0
         
         # Calculate quality score using project-specific constants
         issues_score = math.exp(-quality_constants['issues_factor'] * issues_density)
