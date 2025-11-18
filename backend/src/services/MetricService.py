@@ -46,7 +46,7 @@ class MetricService:
                 for file in files:
                     if file.endswith('.ipynb'):
                         notebook_path = os.path.join(root, file)
-                        output_path = notebook_path.replace('.ipynb', '.py')
+                        output_path = notebook_path + '.py'
                         
                         try:
                             # Convert notebook to Python script
@@ -128,8 +128,8 @@ class MetricService:
                 '--format', 'python',
                 '--reporters', 'json',
                 '--output', temp_output_dir,
-                '--min-lines', '3',  # Minimum lines to consider as duplication
-                '--min-tokens', '30',  # Minimum tokens to consider as duplication
+                '--min-lines', '5',  # Minimum lines to consider as duplication
+                '--min-tokens', '50',  # Minimum tokens to consider as duplication
                 project_path
             ]
             
