@@ -12,12 +12,29 @@ export default function RepositoryImport() {
 
   return (
     <div className={styles.content}>
-      <p>Import from Gitlab, Github</p>
+      <div className={styles.header}>
+        <h2 className={styles.title}>Import Repository</h2>
+        <p className={styles.description}>Enter the Git repository URL from GitHub or GitLab</p>
+      </div>
 
       <form action={action}>
-        <div className={styles.input}>
-          <img src={clip} alt="Clip Icon" />
-          <input type="text" name='url' />
+        <div className={styles.inputGroup}>
+          <label htmlFor="repo-url" className={styles.label}>
+            Repository URL
+          </label>
+          <div className={styles.input}>
+            <img src={clip} alt="Clip Icon" />
+            <input 
+              type="text" 
+              id="repo-url"
+              name='url' 
+              placeholder="https://github.com/username/repository.git"
+              required
+            />
+          </div>
+          <p className={styles.hint}>
+            Example: https://github.com/username/repo.git or https://gitlab.com/username/repo.git
+          </p>
         </div>
 
         <button className={styles.submit} type="submit" disabled={isPending}>
