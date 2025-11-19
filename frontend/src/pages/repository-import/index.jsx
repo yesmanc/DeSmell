@@ -119,14 +119,25 @@ export default function RepositoryImport() {
 
       {displayState && displayState.success && (
         <div className={styles.success}>
-          <div className={styles.successMessage}>
-            Repository imported successfully!
+          <div className={styles.successIcon}>
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div className={styles.successContent}>
+            <h3 className={styles.successTitle}>Import Successful!</h3>
+            <p className={styles.successMessage}>
+              Your repository has been imported and is ready to analyze.
+            </p>
           </div>
           <button 
             className={styles.continueButton}
             onClick={() => navigate(`/dashboard/${displayState.projectId}/overview`)}
           >
-            Continue to Dashboard
+            View Dashboard
+            <svg className={styles.arrowIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
           </button>
         </div>
       )}

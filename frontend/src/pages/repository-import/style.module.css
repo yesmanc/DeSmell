@@ -199,37 +199,105 @@ form {
 }
 
 .success {
-    background-color: white;
-    border-radius: 15px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    padding: 1.5rem;
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    border: 2px solid #86efac;
+    border-radius: 1rem;
+    padding: 2rem;
     text-align: center;
-    width: 100%;
+    width: 80%;
     max-width: 500px;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
     align-items: center;
+    animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.successIcon {
+    width: 64px;
+    height: 64px;
+    background-color: #22c55e;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: scaleIn 0.5s ease-out 0.2s both;
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+.successIcon svg {
+    width: 40px;
+    height: 40px;
+    color: white;
+}
+
+.successContent {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.successTitle {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #166534;
+    margin: 0;
 }
 
 .successMessage {
-    color: rgb(25, 135, 84);
-    font-size: 1.2rem;
-    font-weight: 500;
+    color: #15803d;
+    font-size: 1rem;
+    font-weight: 400;
+    margin: 0;
 }
 
 .continueButton {
-    background-color: rgb(25, 135, 84);
+    background-color: rgb(126, 108, 230);
     color: white;
     border: none;
-    padding: 0.8rem 1.5rem;
-    border-radius: 10px;
-    font-size: 1.1rem;
+    padding: 0.8rem 1.8rem;
+    border-radius: 0.75rem;
+    font-size: 1rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
 }
 
 .continueButton:hover {
-    background-color: rgb(20, 120, 74);
+    background-color: rgb(110, 90, 220);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(126, 108, 230, 0.3);
+}
+
+.arrowIcon {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.2s ease;
+}
+
+.continueButton:hover .arrowIcon {
+    transform: translateX(4px);
 }
