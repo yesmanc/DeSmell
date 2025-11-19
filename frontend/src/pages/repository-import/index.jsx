@@ -1,4 +1,4 @@
-import React, { useActionState } from 'react'
+import React, { useActionState, useState } from 'react'
 import styles from './style.module.css'
 import clip from '/clip.svg'
 import { useNavigate } from 'react-router-dom'
@@ -9,6 +9,49 @@ let navigate = undefined
 export default function RepositoryImport() {
   navigate = useNavigate()
   const [state, action, isPending] = useActionState(submitForm, undefined)
+  const [isSampleLoading, setIsSampleLoading] = useState(false)
+  const [sampleState, setSampleState] = useState(null)
+
+  const handleSampleProject = async () => {
+    setIsSampleLoading(true)
+    setSampleState(null)
+    
+    try {
+      const token = localStorage.getItem('token')
+      const cloneResponse = await fetch(`${VITE_API_URL}/project/clone-repo`, {
+        method: 'POST',
+        body: JSON.stringify({
+          "url": 'https://github.com/AI4Finance-Foundation/FinRL',
+        }),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      })
+
+      if (!cloneResponse.ok) {
+        const errorData = await cloneResponse.json().catch(() => ({}))
+        throw new Error(errorData.message || 'Failed to import repository')
+      }
+
+      const cloneData = await cloneResponse.json()
+      setSampleState({ 
+        success: true,
+        projectId: cloneData.projectId
+      })
+    } catch (error) {
+      console.error('Error importing repository:', error)
+      setSampleState({
+        success: false,
+        message: error.message || 'Failed to import repository'
+      })
+    } finally {
+      setIsSampleLoading(false)
+    }
+  }
+
+  const isLoading = isPending || isSampleLoading
+  const displayState = sampleState || state
 
   return (
     <div className={styles.content}>
@@ -37,25 +80,52 @@ export default function RepositoryImport() {
           </p>
         </div>
 
-        <button className={styles.submit} type="submit" disabled={isPending}>
+        <button className={styles.submit} type="submit" disabled={isLoading}>
           {isPending ? 'Importing...' : 'Import'}
         </button>
       </form>
 
-      {state && !state.success && (
+      {/* Divider */}
+      <div className={styles.divider}>
+        <span className={styles.dividerText}>or</span>
+      </div>
+
+      {/* Sample Project Button */}
+      <button 
+        className={styles.sampleButton}
+        onClick={handleSampleProject}
+        disabled={isLoading}
+        type="button"
+      >
+        {isSampleLoading ? (
+          <>
+            <span className={styles.spinner}></span>
+            Importing Sample Project...
+          </>
+        ) : (
+          <>
+            <svg className={styles.sampleIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Try Sample Project (FinRL)
+          </>
+        )}
+      </button>
+
+      {displayState && !displayState.success && (
         <div className={`message error`}>
-          {state.message}
+          {displayState.message}
         </div>
       )}
 
-      {state && state.success && (
+      {displayState && displayState.success && (
         <div className={styles.success}>
           <div className={styles.successMessage}>
             Repository imported successfully!
           </div>
           <button 
             className={styles.continueButton}
-            onClick={() => navigate(`/dashboard/${state.projectId}/overview`)}
+            onClick={() => navigate(`/dashboard/${displayState.projectId}/overview`)}
           >
             Continue to Dashboard
           </button>
