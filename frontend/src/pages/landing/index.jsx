@@ -51,9 +51,6 @@ export default function Landing() {
               >
                 Get Started
               </button>
-              <button className={styles.secondaryButton}>
-                Learn More
-              </button>
             </div>
           </div>
         </div>
