@@ -53,7 +53,6 @@ export default function Projects() {
         alert(data.message || 'Failed to delete project')
       }
     } catch (error) {
-      console.error('Error deleting project:', error)
       alert('Failed to delete project. Please try again.')
     } finally {
       setDeletingProject(null)

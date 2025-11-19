@@ -40,7 +40,6 @@ export default function RepositoryImport() {
         projectId: cloneData.projectId
       })
     } catch (error) {
-      console.error('Error importing repository:', error)
       setSampleState({
         success: false,
         message: error.message || 'Failed to import repository'
@@ -163,7 +162,6 @@ const submitForm = async (previous, formData) => {
       projectId: cloneData.projectId
     }
   } catch (error) {
-    console.error('Error importing repository:', error)
     return {
       success: false,
       message: error.message || 'Failed to import repository'

@@ -51,8 +51,6 @@ export default function QualitySettings() {
       setLoading(true);
       try {
         // Fetch quality constants
-        console.log(`Fetching quality constants from: ${VITE_API_URL}/project/${projectId}/quality-constants`);
-        
         const constantsResponse = await fetch(`${VITE_API_URL}/project/${projectId}/quality-constants`, {
           method: 'GET',
           headers: {
@@ -69,8 +67,6 @@ export default function QualitySettings() {
         }
 
         // Fetch quality thresholds
-        console.log(`Fetching quality thresholds from: ${VITE_API_URL}/project/${projectId}/quality-thresholds`);
-        
         const thresholdsResponse = await fetch(`${VITE_API_URL}/project/${projectId}/quality-thresholds`, {
           method: 'GET',
           headers: {
@@ -91,7 +87,6 @@ export default function QualitySettings() {
         }
         
       } catch (error) {
-        console.error('Error fetching quality settings:', error);
         setMessage({ text: `Failed to load quality settings: ${error.message}`, type: 'error' });
       } finally {
         setLoading(false);
@@ -169,8 +164,6 @@ export default function QualitySettings() {
 
     try {
       // Save quality constants
-      console.log(`Saving quality constants to: ${VITE_API_URL}/project/${projectId}/quality-constants`);
-      
       const constantsResponse = await fetch(`${VITE_API_URL}/project/${projectId}/quality-constants`, {
         method: 'PUT',
         headers: {
@@ -188,8 +181,6 @@ export default function QualitySettings() {
       }
 
       // Save quality thresholds
-      console.log(`Saving quality thresholds to: ${VITE_API_URL}/project/${projectId}/quality-thresholds`);
-      
       const thresholdsResponse = await fetch(`${VITE_API_URL}/project/${projectId}/quality-thresholds`, {
         method: 'PUT',
         headers: {
@@ -208,7 +199,6 @@ export default function QualitySettings() {
 
       setMessage({ text: 'Quality settings saved successfully', type: 'success' });
     } catch (error) {
-      console.error('Error saving quality settings:', error);
       setMessage({ text: error.message || 'Failed to save quality settings', type: 'error' });
     } finally {
       setSaving(false);

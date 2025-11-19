@@ -32,8 +32,6 @@ export default function Overview() {
   const totalClasses = data["raw"]?.[1] || 0
   const totalFunctions = data["raw"]?.[2] || 0
 
-  console.log(`Total Code Smells: ${totalCodeSmells}, Total Lines: ${totalLines}, Total Classes: ${totalClasses}, Total Functions: ${totalFunctions}`)
-
   // Calculate quality metrics
   const calculateQualityScore = () => {
     if (totalLines === 0) return 1;

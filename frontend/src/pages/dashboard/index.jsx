@@ -9,7 +9,6 @@ const VITE_API_URL = import.meta.env.VITE_API_URL
 export default function Dashboard() {
   const { projectId } = useParams()
   const navigate = useNavigate()
-  console.log(projectId)
   const token = localStorage.getItem('token')
   const request = {
     method: 'GET',
