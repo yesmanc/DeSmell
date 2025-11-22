@@ -253,6 +253,42 @@
   font-weight: 600;
 }
 
+.department a,
+.supervisor a,
+.developer a {
+  color: #3b82f6;
+  text-decoration: none;
+  position: relative;
+  font-weight: 500;
+  transition: all 0.2s ease-in-out;
+  padding-bottom: 2px;
+}
+
+.department a::after,
+.supervisor a::after,
+.developer a::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: 0;
+  left: 0;
+  background-color: #3b82f6;
+  transition: width 0.3s ease-in-out;
+}
+
+.department a:hover,
+.supervisor a:hover,
+.developer a:hover {
+  color: #2563eb;
+}
+
+.department a:hover::after,
+.supervisor a:hover::after,
+.developer a:hover::after {
+  width: 100%;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .hero {
