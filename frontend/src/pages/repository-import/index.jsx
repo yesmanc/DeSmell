@@ -11,6 +11,33 @@ export default function RepositoryImport() {
   const [state, action, isPending] = useActionState(submitForm, undefined)
   const [isSampleLoading, setIsSampleLoading] = useState(false)
   const [sampleState, setSampleState] = useState(null)
+  const [projectCount, setProjectCount] = useState(null)
+  const [isCheckingLimit, setIsCheckingLimit] = useState(true)
+
+  // Check project count on mount
+  React.useEffect(() => {
+    const fetchProjectCount = async () => {
+      try {
+        const token = localStorage.getItem('token')
+        const response = await fetch(`${VITE_API_URL}/project/get-projects`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        })
+        if (response.ok) {
+          const data = await response.json()
+          setProjectCount(data.projects?.length || 0)
+        }
+      } catch (error) {
+        console.error('Failed to fetch project count:', error)
+      } finally {
+        setIsCheckingLimit(false)
+      }
+    }
+    fetchProjectCount()
+  }, [])
 
   const handleSampleProject = async () => {
     setIsSampleLoading(true)
@@ -51,6 +78,7 @@ export default function RepositoryImport() {
 
   const isLoading = isPending || isSampleLoading
   const displayState = sampleState || state
+  const hasReachedLimit = projectCount !== null && projectCount >= 6
 
   return (
     <div className={styles.content}>
@@ -58,6 +86,21 @@ export default function RepositoryImport() {
         <h2 className={styles.title}>Import Repository</h2>
         <p className={styles.description}>Enter the Git repository URL from GitHub or GitLab</p>
       </div>
+
+      {/* Project Limit Warning */}
+      {hasReachedLimit && (
+        <div className={styles.limitWarning}>
+          <div className={styles.limitWarningIcon}>
+            <svg fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+            </svg>
+          </div>
+          <div className={styles.limitWarningContent}>
+            <h4>Project Limit Reached</h4>
+            <p>You have reached the maximum limit of 6 projects. Please delete an existing project before creating a new one.</p>
+          </div>
+        </div>
+      )}
 
       <form action={action}>
         <div className={styles.inputGroup}>
@@ -79,7 +122,7 @@ export default function RepositoryImport() {
           </p>
         </div>
 
-        <button className={styles.submit} type="submit" disabled={isLoading}>
+        <button className={styles.submit} type="submit" disabled={isLoading || hasReachedLimit}>
           {isPending ? 'Importing...' : 'Import'}
         </button>
       </form>
@@ -93,7 +136,7 @@ export default function RepositoryImport() {
       <button 
         className={styles.sampleButton}
         onClick={handleSampleProject}
-        disabled={isLoading}
+        disabled={isLoading || hasReachedLimit}
         type="button"
       >
         {isSampleLoading ? (

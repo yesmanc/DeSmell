@@ -32,6 +32,23 @@ class ProjectService:
 
         return projects
 
+    def count_user_projects(self, user_id):
+        """
+        Count the number of projects for a specific user.
+        
+        Args:
+            user_id (str): The ID of the user
+            
+        Returns:
+            int: The number of projects owned by the user
+        """
+        try:
+            count = self.collection.count_documents({'user_id': user_id})
+            return count
+        except Exception as e:
+            print(f'Error counting projects: {type(e).__name__} - {e}')
+            return 0
+
     def get_project_by_id(self, project_id):
         try:
             result = self.collection.find_one(

@@ -14,6 +14,7 @@ export default function Projects() {
   const [projectToDelete, setProjectToDelete] = useState(null)
   const [refreshTrigger, setRefreshTrigger] = useState(0)
   const [expandedDescriptions, setExpandedDescriptions] = useState(new Set())
+  const [showLimitWarning, setShowLimitWarning] = useState(false)
 
   const token = localStorage.getItem('token')
   const request = {
@@ -96,6 +97,15 @@ export default function Projects() {
     return description.substring(0, MAX_LENGTH) + '...'
   }
 
+  const handleAddProject = () => {
+    const projectCount = response.data?.projects?.length || 0
+    if (projectCount >= 6) {
+      setShowLimitWarning(true)
+    } else {
+      navigate('/repository-import')
+    }
+  }
+
   return (
     <div className={styles.container}>
       <div className={styles.header}>
@@ -105,7 +115,7 @@ export default function Projects() {
             Manage and monitor your development projects
           </p>
         </div>
-        <button className={styles.addButton} onClick={onClickButton}>
+        <button className={styles.addButton} onClick={handleAddProject}>
           <svg className={styles.addIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
@@ -140,7 +150,7 @@ export default function Projects() {
             </svg>
             <h3>No projects yet</h3>
             <p>Get started by creating your first project</p>
-            <button className={styles.emptyButton} onClick={onClickButton}>
+            <button className={styles.emptyButton} onClick={handleAddProject}>
               Create Project
             </button>
           </div>
@@ -233,6 +243,38 @@ export default function Projects() {
               </button>
               <button onClick={confirmDelete} className={styles.confirmDeleteButton}>
                 Delete Project
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Project Limit Warning Modal */}
+      {showLimitWarning && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalContent}>
+            <div className={styles.modalHeader}>
+              <h3>Project Limit Reached</h3>
+              <button onClick={() => setShowLimitWarning(false)} className={styles.modalCloseButton}>
+                ×
+              </button>
+            </div>
+            <div className={styles.modalBody}>
+              <div className={styles.warningIcon}>
+                <svg fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <p>
+                You have reached the maximum limit of <strong>6 projects</strong>.
+              </p>
+              <p className={styles.warningText}>
+                Please delete an existing project before creating a new one.
+              </p>
+            </div>
+            <div className={styles.modalFooter}>
+              <button onClick={() => setShowLimitWarning(false)} className={styles.cancelButton}>
+                Close
               </button>
             </div>
           </div>

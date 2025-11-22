@@ -21,6 +21,11 @@ class ProjectController:
         This route clones a repo from Github or Gitlab.
         Optional quality_constants can be provided to customize metrics calculation.
         """
+        # Check if user has reached the project limit (6 projects)
+        project_count = self.projectService.count_user_projects(g.user_id)
+        if project_count >= 6:
+            return {"message": "Project limit reached. You can create up to 6 projects.", "success": False}, 400
+        
         body = request.get_json()
         folder_name = self.gitService.clone_repository(body['url'])
         project_name = self.gitService.get_project_name(folder_name)
