@@ -290,10 +290,28 @@
 }
 
 /* Responsive Design */
+@media (max-width: 1024px) {
+  .hero {
+    padding: 2.25rem 1.5rem;
+  }
+
+  .heroTitle {
+    font-size: 3rem;
+  }
+
+  .heroSubtitle {
+    font-size: 1.25rem;
+  }
+
+  .featureGrid {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
+}
+
 @media (max-width: 768px) {
   .hero {
     padding: 2rem 1rem;
-    min-height: 50vh;
+    min-height: 45vh;
   }
   
   .logoContainer {
@@ -305,13 +323,14 @@
   }
   
   .heroTitle {
-    font-size: 2.5rem;
+    font-size: 2.25rem;
   }
   
   .heroSubtitle {
-    font-size: 1.125rem;
+    font-size: 1rem;
     margin-bottom: 1.5rem;
     margin-top: 0.75rem;
+    line-height: 1.5;
   }
   
   .heroActions {
@@ -323,18 +342,28 @@
   .secondaryButton {
     width: 100%;
     max-width: 300px;
+    padding: 0.75rem 1.75rem;
   }
   
   .sectionContent {
     padding: 0 1rem;
   }
+
+  .sectionHeader {
+    margin-bottom: 1.5rem;
+  }
   
   .sectionTitle {
     font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .sectionDescription {
+    font-size: 1rem;
   }
   
   .features {
-    padding: 2rem 0;
+    padding: 2.5rem 0;
   }
   
   .featureGrid {
@@ -345,17 +374,178 @@
   .featureCard {
     padding: 1.25rem;
   }
+
+  .featureIcon {
+    font-size: 2.25rem;
+  }
+
+  .featureTitle {
+    font-size: 1.25rem;
+  }
+
+  .featureDescription {
+    font-size: 1rem;
+  }
+
+  .stats {
+    padding: 3rem 0;
+  }
   
   .statsGrid {
     grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .statCard {
+    padding: 1.25rem;
+  }
+
+  .statNumber {
+    font-size: 2.5rem;
+  }
+
+  .statLabel {
+    font-size: 0.9375rem;
+  }
+  
+  .footerContent {
+    padding: 0 1.5rem;
+  }
+
+  .department {
+    font-size: 0.9375rem;
+    margin-bottom: 0.625rem;
   }
   
   .team {
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.625rem;
+    align-items: center;
+  }
+
+  .supervisor,
+  .developer {
+    font-size: 0.8125rem;
   }
   
   .footer {
     padding: 1.5rem 0 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    padding: 1.5rem 0.75rem;
+    min-height: 40vh;
+  }
+
+  .heroContent {
+    max-width: 100%;
+  }
+
+  .logo {
+    height: 50px;
+  }
+
+  .heroTitle {
+    font-size: 1.875rem;
+    line-height: 1.2;
+  }
+
+  .heroSubtitle {
+    font-size: 0.9375rem;
+    margin-bottom: 1.25rem;
+    line-height: 1.4;
+  }
+
+  .primaryButton,
+  .secondaryButton {
+    max-width: 280px;
+    padding: 0.625rem 1.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .features {
+    padding: 2rem 0;
+  }
+
+  .sectionContent {
+    padding: 0 0.75rem;
+  }
+
+  .sectionHeader {
+    margin-bottom: 1.25rem;
+  }
+
+  .sectionTitle {
+    font-size: 1.25rem;
+  }
+
+  .sectionDescription {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .featureGrid {
+    gap: 0.875rem;
+  }
+
+  .featureCard {
+    padding: 1rem;
+  }
+
+  .featureIcon {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .featureTitle {
+    font-size: 1.125rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .featureDescription {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .stats {
+    padding: 2.5rem 0;
+  }
+
+  .statsGrid {
+    gap: 1.25rem;
+  }
+
+  .statCard {
+    padding: 1rem;
+  }
+
+  .statNumber {
+    font-size: 2rem;
+  }
+
+  .statLabel {
+    font-size: 0.875rem;
+  }
+
+  .footer {
+    padding: 1.25rem 0 0.875rem;
+  }
+
+  .footerContent {
+    padding: 0 1rem;
+  }
+
+  .department {
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+  }
+
+  .supervisor,
+  .developer {
+    font-size: 0.75rem;
+    line-height: 1.4;
   }
 }

@@ -409,8 +409,44 @@ form {
     .successSection {
         max-width: 500px;
     }
-    
+}
+
+@media (max-width: 768px) {
     .content {
         padding: 1rem;
+    }
+
+    .title {
+        font-size: 1.5rem;
+    }
+
+    .description {
+        font-size: 0.9375rem;
+    }
+
+    p {
+        font-size: 1.4rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .content {
+        padding: 0.75rem;
+    }
+
+    .title {
+        font-size: 1.25rem;
+    }
+
+    .description {
+        font-size: 0.875rem;
+    }
+
+    p {
+        font-size: 1.2rem;
+    }
+
+    .mainContainer {
+        gap: 1.5rem;
     }
 }

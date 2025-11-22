@@ -24,11 +24,32 @@ export default function Treemap({
   // Create local state for toggle switch if not provided via props
   const [localUseAbsoluteCount, setLocalUseAbsoluteCount] = useState(false);
   
+  // Track window width for responsive legend positioning
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+  
   // Determine which value to use (prop or local state)
   const useAbsoluteCount = propUseAbsoluteCount !== undefined 
     ? propUseAbsoluteCount 
     : localUseAbsoluteCount;
     
+  // Effect to handle window resize for responsive legend
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth <= 768;
+      setIsMobile(mobile);
+      
+      // Trigger resize after state update
+      setTimeout(() => {
+        if (plotRef.current && plotRef.current.resizeHandler) {
+          plotRef.current.resizeHandler();
+        }
+      }, 100);
+    };
+    
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   // Effect to trigger resize when visualization mode changes
   useEffect(() => {
     // Small delay to allow the DOM to update
@@ -217,7 +238,14 @@ export default function Treemap({
         title: colorBarTitle,
         tickvals: [minValue, (maxValue + minValue)/2, maxValue],
         ticktext: tickLabels,
-        thickness: 15,
+        thickness: isMobile ? 12 : 15,
+        orientation: isMobile ? 'h' : 'v',
+        x: isMobile ? 0.5 : 1.02,
+        xanchor: isMobile ? 'center' : 'left',
+        y: isMobile ? -0.15 : 0.5,
+        yanchor: isMobile ? 'top' : 'middle',
+        len: isMobile ? 0.75 : 1,
+        lenmode: 'fraction',
       } : undefined,
       line: {
         width: 2,
@@ -250,12 +278,15 @@ export default function Treemap({
       {propUseAbsoluteCount === undefined && (
         <div className={styles.treemapControls}>
           <label className={styles.toggleSwitch}>
-            <span>Color by: {useAbsoluteCount ? 'Total Code Smells' : 'Code Smell Density'}</span>
+            <span className={styles.toggleLabel}>
+              Color by: <span className={styles.toggleValue}>{useAbsoluteCount ? 'Total Code Smells' : 'Code Smell Density'}</span>
+            </span>
             <div className={styles.toggleContainer}>
               <input 
                 type="checkbox" 
                 checked={useAbsoluteCount}
                 onChange={handleToggleChange}
+                aria-label="Toggle between total code smells and code smell density"
               />
               <span className={styles.slider}></span>
             </div>
@@ -264,11 +295,16 @@ export default function Treemap({
       )}
       
       <Plot
-        key={`treemap-${useAbsoluteCount ? 'absolute' : 'density'}`}
+        key={`treemap-${useAbsoluteCount ? 'absolute' : 'density'}-${isMobile ? 'mobile' : 'desktop'}`}
         ref={plotRef}
         data={[treemapConfig]}
         layout={{
-          margin: { t: 0, l: 0, r: 0, b: 0 },
+          margin: { 
+            t: 0, 
+            l: 0, 
+            r: 0, 
+            b: isMobile && showColorbar ? 80 : 0 
+          },
           paper_bgcolor: 'transparent',
           plot_bgcolor: 'transparent',
           autosize: true,
@@ -277,7 +313,11 @@ export default function Treemap({
         }}
         config={{
           displayModeBar: false,
-          responsive: true
+          responsive: true,
+          doubleClick: 'reset',
+          scrollZoom: false,
+          displaylogo: false,
+          modeBarButtonsToRemove: ['pan2d', 'select2d', 'lasso2d', 'resetScale2d', 'toggleSpikelines']
         }}
         style={{
           width: '100%',

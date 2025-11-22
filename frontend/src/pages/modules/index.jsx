@@ -320,7 +320,8 @@ export default function Modules() {
             {/* Data Table */}
             <div className={styles.tableContainer}>
                 <div className={styles.tableCard}>
-                    <div className={styles.table}>
+                    <div className={styles.tableWrapper}>
+                        <div className={styles.table}>
                         <div className={styles.tableHead}>
                             <div className={styles.tableRow}>
                                 <div 
@@ -487,7 +488,7 @@ export default function Modules() {
                                                         <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
                                                     </svg>
                                                 </div> */}
-                                                <div>
+                                                <div className={styles.fileDetails}>
                                                     <p className={styles.fileName}>{fileName}</p>
                                                     <p className={styles.filePath}>{name}</p>
                                                 </div>
@@ -518,6 +519,7 @@ export default function Modules() {
                                 )
                             })}
                         </div>
+                    </div>
                     </div>
                 </div>
             </div>

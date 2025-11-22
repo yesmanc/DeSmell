@@ -13,122 +13,217 @@
 
 header {
   width: 100%;
-
   display: flex;
   flex-direction: column;
-
   padding: 2rem;
   padding-bottom: 0;
-
   box-shadow: 0 1px 10px 0 rgb(187, 187, 187);
+  position: relative;
+}
 
-  div {
-    display: flex;
-    flex-direction: row;
+.headerTop {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
 
-    align-items: center;
-    gap: 0.5rem;
+.headerTop img {
+  height: 2.8rem;
+}
 
-    img {
-      height: 2.8rem;
-    }
+.headerTop p {
+  font-size: 1.5rem;
+}
 
-    p {
-      font-size: 1.5rem;
-    }
+.headerButtons {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
 
-    .headerButtons {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin-left: auto;
-    }
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
 
-    .backButton {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      padding: 0.5rem 1rem;
-      
-      background-color: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      color: #64748b;
-      cursor: pointer;
-      
-      transition: all 0.2s ease;
-      text-decoration: none;
-    }
+.backButton:hover {
+  background-color: white;
+  border-color: #cbd5e1;
+  color: #374151;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
 
-    .backButton:hover {
-      background-color: white;
-      border-color: #cbd5e1;
-      color: #374151;
-      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-      transform: translateY(-1px);
-    }
+.backButton:active {
+  transform: translateY(0);
+}
 
-    .backButton:active {
-      transform: translateY(0);
-    }
+.repoButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  background-color: #0f172a;
+  border: 1px solid #0f172a;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
 
-    .repoButton {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      padding: 0.5rem 1rem;
-      
-      background-color: #0f172a;
-      border: 1px solid #0f172a;
-      border-radius: 8px;
-      color: white;
-      cursor: pointer;
-      
-      transition: all 0.2s ease;
-      text-decoration: none;
-    }
+.repoButton:hover {
+  background-color: #1e293b;
+  border-color: #1e293b;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
 
-    .repoButton:hover {
-      background-color: #1e293b;
-      border-color: #1e293b;
-      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-      transform: translateY(-1px);
-    }
+.repoButton:active {
+  transform: translateY(0);
+}
 
-    .repoButton:active {
-      transform: translateY(0);
-    }
+.repoIcon {
+  width: 16px;
+  height: 16px;
+}
 
-    .repoIcon {
-      width: 16px;
-      height: 16px;
-    }
+.mobileMenuButton {
+  display: none;
+  background: none;
+  border: none;
+  padding: 0.5rem;
+  cursor: pointer;
+  color: #64748b;
+  margin-left: 0.5rem;
+}
+
+.mobileMenuButton svg {
+  width: 24px;
+  height: 24px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: row;
+  align-self: center;
+  gap: 2rem;
+}
+
+.nav a {
+  font-size: 1rem;
+  padding: 0.6rem;
+  cursor: pointer;
+  text-decoration: none;
+  color: black;
+}
+
+.nav .active {
+  border-bottom: 3px solid #006FFF;
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+  header {
+    padding: 1rem;
   }
 
-  nav {
-    display: flex;
-    flex-direction: row;
-    align-self: center;
+  .headerTop {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
 
-    gap: 2rem;
+  .headerTop img {
+    height: 2.2rem;
+  }
+
+  .headerButtons {
+    gap: 0.5rem;
+  }
+
+  .backButton {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .repoButton {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .repoButton span {
+    display: none;
+  }
+
+  .mobileMenuButton {
+    display: block;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+  }
+
+  .nav.mobileMenuOpen {
+    display: flex;
+  }
+
+  .nav a {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+  }
+
+  .nav .active {
+    border-bottom: 1px solid #e2e8f0;
+    border-left: 3px solid #006FFF;
+    background-color: #f8fafc;
   }
 }
 
-nav {
-  a {
-    font-size: 1rem;
-    padding: 0.6rem;
-
-    cursor: pointer;
-    text-decoration: none;
-    color: black;
+@media (max-width: 480px) {
+  .headerTop {
+    gap: 0.5rem;
   }
 
-  .active {
-    border-bottom: 3px solid #006FFF;
+  .headerTop img {
+    height: 1.8rem;
+  }
+
+  .headerButtons {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
+
+  .backButton, .repoButton {
+    font-size: 0.7rem;
+    padding: 0.35rem 0.6rem;
+    min-height: 32px;
   }
 }

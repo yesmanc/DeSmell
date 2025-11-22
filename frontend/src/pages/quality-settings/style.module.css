@@ -3,13 +3,16 @@
   background-color: #fafafa;
   padding: 2rem;
   font-family: 'Inter', sans-serif;
-  max-width: 1200px;
-  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* Header section */
 .header {
   margin-bottom: 2rem;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .title {
@@ -46,6 +49,9 @@
   padding: 1.5rem;
   margin-bottom: 2rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .settingsSection h2 {
@@ -157,6 +163,9 @@
   justify-content: flex-end;
   margin-top: 1.5rem;
   margin-bottom: 2rem;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .saveButton {
@@ -221,6 +230,9 @@
   border-radius: 12px;
   padding: 1.5rem;
   margin-top: 2rem;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .infoCard h3 {
@@ -323,6 +335,27 @@
 
 /* Responsive design for smaller screens */
 @media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+  }
+
+  .header {
+    margin-bottom: 1.5rem;
+  }
+
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .description {
+    font-size: 0.875rem;
+  }
+
+  .settingsSection {
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
   .thresholdGrid {
     grid-template-columns: 1fr;
     gap: 1.5rem;
@@ -335,5 +368,49 @@
   
   .formGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0.75rem;
+  }
+
+  .header {
+    margin-bottom: 1rem;
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
+
+  .description {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .settingsSection {
+    padding: 0.875rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .sectionTitle {
+    font-size: 1rem;
+  }
+
+  .label {
+    font-size: 0.8125rem;
+  }
+
+  .input,
+  .textarea,
+  .select {
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .button {
+    font-size: 0.875rem;
+    padding: 0.625rem 1rem;
   }
 }

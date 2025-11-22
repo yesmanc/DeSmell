@@ -405,6 +405,13 @@
 }
 
 /* Responsive design */
+@media (max-width: 1024px) {
+  .projectGrid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+}
+
 @media (max-width: 768px) {
   .container {
     padding: 1rem;
@@ -414,24 +421,329 @@
     flex-direction: column;
     gap: 1rem;
     align-items: stretch;
+    margin-bottom: 1.5rem;
+  }
+
+  .headerLeft {
+    gap: 0.75rem;
+  }
+
+  .backButton {
+    font-size: 0.8125rem;
+    padding: 0.4rem 0.875rem;
   }
 
   .headerContent h1.title {
-    font-size: 1.875rem;
+    font-size: 1.5rem;
+  }
+
+  .headerContent p.description {
+    font-size: 0.875rem;
+  }
+
+  .addButton {
+    font-size: 0.8125rem;
+    padding: 0.625rem 1.25rem;
   }
 
   .projectGrid {
     grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .projectCard {
+    padding: 1.25rem;
+  }
+
+  .cardHeader {
+    margin-bottom: 0.875rem;
+  }
+
+  .projectIcon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .projectIcon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .cardActions {
+    gap: 0.375rem;
+  }
+
+  .actionButton, .deleteButton {
+    width: 28px;
+    height: 28px;
+  }
+
+  .actionButton svg, .deleteButton svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .deleteSpinner {
+    width: 14px;
+    height: 14px;
+  }
+
+  .projectName {
+    font-size: 1rem;
+  }
+
+  .projectDescription {
+    font-size: 0.8125rem;
+  }
+
+  .readMoreButton {
+    font-size: 0.8125rem;
   }
 
   .cardFooter {
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.875rem;
     align-items: stretch;
+    padding-top: 0.875rem;
+  }
+
+  .projectMeta {
+    gap: 0.75rem;
+  }
+
+  .metaItem {
+    font-size: 0.7rem;
+  }
+
+  .metaIcon {
+    width: 12px;
+    height: 12px;
   }
 
   .viewButton {
     justify-content: center;
+    font-size: 0.8125rem;
+    padding: 0.625rem 1rem;
+  }
+
+  .buttonIcon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .emptyState {
+    padding: 3rem 1.5rem;
+  }
+
+  .emptyIcon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .emptyState h3 {
+    font-size: 1.125rem;
+  }
+
+  .emptyState p {
+    font-size: 0.875rem;
+  }
+
+  .emptyButton {
+    font-size: 0.8125rem;
+    padding: 0.625rem 1.25rem;
+  }
+
+  .modalContent {
+    width: 92%;
+  }
+
+  .modalHeader {
+    padding: 1.25rem 1.25rem 0 1.25rem;
+  }
+
+  .modalHeader h3 {
+    font-size: 1rem;
+  }
+
+  .modalBody {
+    padding: 1.25rem;
+  }
+
+  .warningIcon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .modalBody p {
+    font-size: 0.9375rem;
+  }
+
+  .warningText {
+    font-size: 0.8125rem;
+  }
+
+  .modalFooter {
+    padding: 0 1.25rem 1.25rem;
+    gap: 0.625rem;
+  }
+
+  .cancelButton, .confirmDeleteButton {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0.75rem;
+  }
+
+  .header {
+    margin-bottom: 1rem;
+  }
+
+  .headerContent h1.title {
+    font-size: 1.25rem;
+  }
+
+  .headerContent p.description {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  .addButton {
+    font-size: 0.75rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .projectGrid {
+    gap: 0.75rem;
+  }
+
+  .projectCard {
+    padding: 1rem;
+  }
+
+  .cardHeader {
+    margin-bottom: 0.75rem;
+  }
+
+  .projectIcon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .projectIcon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .cardActions {
+    gap: 0.25rem;
+  }
+
+  .actionButton, .deleteButton {
+    width: 26px;
+    height: 26px;
+  }
+
+  .actionButton svg, .deleteButton svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .projectName {
+    font-size: 0.9375rem;
+  }
+
+  .projectDescription {
+    font-size: 0.75rem;
+  }
+
+  .readMoreButton {
+    font-size: 0.75rem;
+  }
+
+  .cardFooter {
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+  }
+
+  .projectMeta {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .metaItem {
+    font-size: 0.6875rem;
+  }
+
+  .viewButton {
+    font-size: 0.75rem;
+    padding: 0.5rem 0.875rem;
+  }
+
+  .emptyState {
+    padding: 2.5rem 1rem;
+  }
+
+  .emptyIcon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .emptyState h3 {
+    font-size: 1rem;
+  }
+
+  .emptyState p {
+    font-size: 0.8125rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .emptyButton {
+    font-size: 0.75rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .modalContent {
+    width: 94%;
+  }
+
+  .modalHeader {
+    padding: 1rem 1rem 0 1rem;
+  }
+
+  .modalHeader h3 {
+    font-size: 0.9375rem;
+  }
+
+  .modalBody {
+    padding: 1rem;
+  }
+
+  .warningIcon {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 0.75rem;
+  }
+
+  .modalBody p {
+    font-size: 0.875rem;
+  }
+
+  .warningText {
+    font-size: 0.75rem;
+  }
+
+  .modalFooter {
+    flex-direction: column;
+    padding: 0 1rem 1rem;
+  }
+
+  .cancelButton, .confirmDeleteButton {
+    font-size: 0.75rem;
+    width: 100%;
+    padding: 0.625rem;
   }
 }
 
