@@ -167,8 +167,14 @@ export default function Treemap({
         thickness: 15,
       } : undefined,
       line: {
-        width: 2,
+        width: 4,
         color: 'white'
+      },
+      pad: {
+        t: 4,
+        l: 4,
+        r: 4,
+        b: 4
       }
     },
     textinfo: 'label',
@@ -179,24 +185,29 @@ export default function Treemap({
     pathbar: {
       visible: false
     },
-    branchvalues: 'total'
+    branchvalues: 'total',
+    tiling: {
+      pad: 4
+    }
   }
 
   return (
     <div className={`${styles.treemapContainer} ${className}`}>
-      <div className={styles.treemapControls}>
-        <label className={styles.toggleSwitch}>
-          <span>Color by: {useAbsoluteCount ? 'Total Code Smells' : 'Code Smell Density'}</span>
-          <div className={styles.toggleContainer}>
-            <input 
-              type="checkbox" 
-              checked={useAbsoluteCount}
-              onChange={handleToggleChange}
-            />
-            <span className={styles.slider}></span>
-          </div>
-        </label>
-      </div>
+      {propUseAbsoluteCount === undefined && (
+        <div className={styles.treemapControls}>
+          <label className={styles.toggleSwitch}>
+            <span>Color by: {useAbsoluteCount ? 'Total Code Smells' : 'Code Smell Density'}</span>
+            <div className={styles.toggleContainer}>
+              <input 
+                type="checkbox" 
+                checked={useAbsoluteCount}
+                onChange={handleToggleChange}
+              />
+              <span className={styles.slider}></span>
+            </div>
+          </label>
+        </div>
+      )}
       
       <Plot
         key={`treemap-${useAbsoluteCount ? 'absolute' : 'density'}`}
@@ -216,7 +227,7 @@ export default function Treemap({
         }}
         style={{
           width: '100%',
-          height: 'calc(100% - 45px)', // Account for controls
+          height: propUseAbsoluteCount === undefined ? 'calc(100% - 45px)' : '100%', // Account for controls only if they exist
           backgroundColor: 'transparent'
         }}
         useResizeHandler={true}
