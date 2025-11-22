@@ -69,29 +69,64 @@ export default function Treemap({
     )
   }
 
-  // Create labels for treemap rectangles
-  const labels = ['All modules of the project', ...data.map(item => {
-    const fileName = item.name ? item.name.split('/').pop() : 'Unknown'
-    const codeSmells = item.count || 0
-    const lines = item.num_lines || 0
-    return `${fileName}<br>${codeSmells} smells<br>${lines} lines`
-  })]
-  
-  // Parents array - all items are children of the root
-  const parents = ['', ...data.map(() => 'root')]
-  
-  // Values determine the size of each rectangle (based on lines of code)
-  // Root value is sum of all children for proper display
+  // Function to categorize modules by size (lines of code)
+  const categorizeBySize = (lines) => {
+    if (lines <= 100) return { name: 'Small', label: 'Small (≤100 lines)', order: 1 }
+    if (lines <= 300) return { name: 'Medium', label: 'Medium (101-300 lines)', order: 2 }
+    if (lines <= 600) return { name: 'Large', label: 'Large (301-600 lines)', order: 3 }
+    return { name: 'Very Large', label: 'Very Large (>600 lines)', order: 4 }
+  }
+
+  // Group modules by size category
+  const groupedModules = data.reduce((acc, module) => {
+    const lines = module.num_lines || 0
+    const category = categorizeBySize(lines)
+    if (!acc[category.name]) {
+      acc[category.name] = {
+        label: category.label,
+        order: category.order,
+        modules: []
+      }
+    }
+    acc[category.name].modules.push(module)
+    return acc
+  }, {})
+
+  // Sort categories by order
+  const sortedCategories = Object.entries(groupedModules).sort(([, a], [, b]) => a.order - b.order)
+
+  // Create hierarchical data structure
+  const labels = ['All modules']
+  const parents = ['']
+  const values = []
+  const ids = ['root']
+  const hoverText = ['<b>All modules of the project</b><br>Click on any module to view details']
+  const colorValuesTemp = [0]
+
+  // Calculate total lines for root
   const totalLines = data.reduce((sum, item) => sum + (item.num_lines || 1), 0)
-  const values = [totalLines, ...data.map(item => item.num_lines || 1)]
-  
-  // IDs for each treemap item
-  const ids = ['root', ...data.map((item, index) => item.name || `item-${index}`)]
-  
-  // Create detailed hover text
-  const hoverText = [
-    '<b>All modules of the project</b><br>Click on any module to view details',
-    ...data.map(item => {
+  values.push(totalLines)
+
+  // Add category groups
+  sortedCategories.forEach(([categoryName, categoryData]) => {
+    const categoryId = `group-${categoryName}`
+    const categoryLines = categoryData.modules.reduce((sum, m) => sum + (m.num_lines || 1), 0)
+    const categorySmells = categoryData.modules.reduce((sum, m) => sum + (m.count || 0), 0)
+    
+    labels.push(`${categoryData.label}<br>${categoryData.modules.length} modules`)
+    parents.push('root')
+    values.push(categoryLines)
+    ids.push(categoryId)
+    hoverText.push(
+      `<b>${categoryData.label}</b><br>` +
+      `Modules: ${categoryData.modules.length}<br>` +
+      `Total Lines: ${categoryLines.toLocaleString()}<br>` +
+      `Total Smells: ${categorySmells}`
+    )
+    colorValuesTemp.push(0) // Categories don't have color (will be white/neutral)
+
+    // Add modules within this category
+    categoryData.modules.forEach((item, index) => {
       const fileName = item.name ? item.name.split('/').pop() : 'Unknown'
       const fullPath = item.name || 'Unknown path'
       const codeSmells = item.count || 0
@@ -99,23 +134,44 @@ export default function Treemap({
       const functions = item.num_functions || 0
       const classes = item.num_classes || 0
       const density = lines > 0 ? (codeSmells / lines * 100).toFixed(2) : '0.00'
+
+      labels.push(`${fileName}<br>${codeSmells} smells<br>${lines} lines`)
+      parents.push(categoryId)
+      values.push(lines || 1)
+      ids.push(item.name || `item-${categoryName}-${index}`)
+      hoverText.push(
+        `<b>${fileName}</b><br>` +
+        `Path: ${fullPath}<br>` +
+        `Code Smells: ${codeSmells}<br>` +
+        `Lines: ${lines}<br>` +
+        `Functions: ${functions}<br>` +
+        `Classes: ${classes}<br>` +
+        `Smell Density: ${density}%`
+      )
       
-      return `<b>${fileName}</b><br>` +
-             `Path: ${fullPath}<br>` +
-             `Code Smells: ${codeSmells}<br>` +
-             `Lines: ${lines}<br>` +
-             `Functions: ${functions}<br>` +
-             `Classes: ${classes}<br>` +
-             `Smell Density: ${density}%`
+      // Calculate color value for module
+      const codeSmellsValue = codeSmells || 0
+      const linesValue = lines || 1
+      const densityValue = codeSmellsValue / linesValue
+      colorValuesTemp.push(densityValue)
     })
-  ]
+  })
 
   // Choose between density or absolute count based on useAbsoluteCount prop
   let colorValues, minValue, maxValue, colorBarTitle, tickLabels;
   
   if (useAbsoluteCount) {
     // Use absolute number of code smells for coloring
-    colorValues = [0, ...data.map(item => item.count || 0)];
+    // Recalculate color values based on absolute counts
+    colorValues = colorValuesTemp.map((_, idx) => {
+      const id = ids[idx]
+      if (id === 'root' || id.startsWith('group-')) {
+        return 0 // Root and groups have neutral color
+      }
+      // Find the module in the original data
+      const module = data.find(m => m.name === id)
+      return module ? (module.count || 0) : 0
+    })
     minValue = minAbsoluteSmells;
     maxValue = maxAbsoluteSmells;
     colorBarTitle = 'Code Smells (Count)';
@@ -126,11 +182,8 @@ export default function Treemap({
     ];
   } else {
     // Use code smell density (ratio) for coloring
-    colorValues = [0, ...data.map(item => {
-      const codeSmells = item.count || 0;
-      const lines = item.num_lines || 1; // Avoid division by zero
-      return codeSmells / lines;
-    })];
+    // colorValuesTemp already contains density values for modules
+    colorValues = colorValuesTemp
     minValue = minRatio;
     maxValue = maxRatio;
     colorBarTitle = 'Code Smell Density';
@@ -167,27 +220,28 @@ export default function Treemap({
         thickness: 15,
       } : undefined,
       line: {
-        width: 4,
+        width: 2,
         color: 'white'
       },
       pad: {
-        t: 4,
-        l: 4,
-        r: 4,
-        b: 4
+        t: 40,
+        l: 3,
+        r: 3,
+        b: 3
       }
     },
     textinfo: 'label',
+    textposition: 'top center',
     textfont: {
-      size: 14,
-      family: 'Inter, sans-serif',
+      size: 16,
+      family: 'Inter, sans-serif'
     },
     pathbar: {
       visible: false
     },
     branchvalues: 'total',
     tiling: {
-      pad: 4
+      pad: 3
     }
   }
 
