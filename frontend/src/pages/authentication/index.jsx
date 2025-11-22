@@ -190,27 +190,37 @@ export default function Authentication() {
 }
 
 const submitLogin = async (previous, formData) => {
-  const response = await fetch(`${VITE_API_URL}/auth/login`, {
-    method: 'POST',
-    body: JSON.stringify({
-      username: formData.get('username'),
-      password: formData.get('password'),
-    }),
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  })
+  try {
+    const response = await fetch(`${VITE_API_URL}/auth/login`, {
+      method: 'POST',
+      body: JSON.stringify({
+        username: formData.get('username'),
+        password: formData.get('password'),
+      }),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    })
 
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.message || 'Login failed')
+    if (!response.ok) {
+      const error = await response.json()
+      return { 
+        message: error.message || 'Login failed',
+        success: false
+      }
+    }
+
+    const body = await response.json()
+
+    localStorage.setItem('token', body.token)
+    navigate('/projects')
+    return { success: true }
+  } catch (error) {
+    return { 
+      message: 'Unable to connect to server. Please try again.',
+      success: false
+    }
   }
-
-  const body = await response.json()
-
-  localStorage.setItem('token', body.token)
-  navigate('/projects')
-  return response.json()
 }
 
 const submitRegister = async (previous, formData) => {
@@ -225,34 +235,44 @@ const submitRegister = async (previous, formData) => {
     }
   }
   
-  const userData = {
-    username: formData.get('username'),
-    password: formData.get('password'),
-  }
-  
-  // Add email if provided
-  const email = formData.get('email')
-  if (email) {
-    userData.email = email
-  }
-  
-  const response = await fetch(`${VITE_API_URL}/auth/signup`, {
-    method: 'POST',
-    body: JSON.stringify(userData),
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  })
+  try {
+    const userData = {
+      username: formData.get('username'),
+      password: formData.get('password'),
+    }
+    
+    // Add email if provided
+    const email = formData.get('email')
+    if (email) {
+      userData.email = email
+    }
+    
+    const response = await fetch(`${VITE_API_URL}/auth/signup`, {
+      method: 'POST',
+      body: JSON.stringify(userData),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    })
 
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.message || 'Registration failed')
+    if (!response.ok) {
+      const error = await response.json()
+      return { 
+        message: error.message || 'Registration failed',
+        success: false
+      }
+    }
+
+    const body = await response.json()
+
+    // Store token and redirect, similar to login
+    localStorage.setItem('token', body.token)
+    navigate('/projects')
+    return { success: true }
+  } catch (error) {
+    return { 
+      message: 'Unable to connect to server. Please try again.',
+      success: false
+    }
   }
-
-  const body = await response.json()
-
-  // Store token and redirect, similar to login
-  localStorage.setItem('token', body.token)
-  navigate('/projects')
-  return response.json()
 }

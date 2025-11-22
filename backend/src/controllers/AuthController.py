@@ -13,7 +13,7 @@ class AuthController:
         print(f"Trying to login user {username} with password {password}")
 
         if not self.userService.valid_user(username, password):
-            return {"message": "User not authorized", "success": False}, 401
+            return {"message": "Username or password is incorrect", "success": False}, 401
 
         token = self.userService.create_token(username, password)
 
