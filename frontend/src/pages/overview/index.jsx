@@ -473,7 +473,7 @@ export default function Overview() {
           </div>
           <div className={styles.cardBody}>
             <Treemap 
-              key={modalAnyOpen ? 'modal-open' : 'modal-closed'}
+              key={`${modalAnyOpen ? 'modal-open' : 'modal-closed'}-${isExpanded ? 'expanded' : 'collapsed'}`}
               className={styles.treemapFixed}
               data={data["treemap"]} 
               showColorbar={true}

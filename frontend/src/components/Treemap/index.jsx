@@ -70,47 +70,52 @@ export default function Treemap({
   }
 
   // Create labels for treemap rectangles
-  const labels = data.map(item => {
+  const labels = ['All modules of the project', ...data.map(item => {
     const fileName = item.name ? item.name.split('/').pop() : 'Unknown'
     const codeSmells = item.count || 0
     const lines = item.num_lines || 0
     return `${fileName}<br>${codeSmells} smells<br>${lines} lines`
-  })
+  })]
   
-  // Parents array for flat structure (no hierarchy)
-  const parents = data.map(() => '')
+  // Parents array - all items are children of the root
+  const parents = ['', ...data.map(() => 'root')]
   
   // Values determine the size of each rectangle (based on lines of code)
-  const values = data.map(item => item.num_lines || 1)
+  // Root value is sum of all children for proper display
+  const totalLines = data.reduce((sum, item) => sum + (item.num_lines || 1), 0)
+  const values = [totalLines, ...data.map(item => item.num_lines || 1)]
   
   // IDs for each treemap item
-  const ids = data.map((item, index) => item.name || `item-${index}`)
+  const ids = ['root', ...data.map((item, index) => item.name || `item-${index}`)]
   
   // Create detailed hover text
-  const hoverText = data.map(item => {
-    const fileName = item.name ? item.name.split('/').pop() : 'Unknown'
-    const fullPath = item.name || 'Unknown path'
-    const codeSmells = item.count || 0
-    const lines = item.num_lines || 0
-    const functions = item.num_functions || 0
-    const classes = item.num_classes || 0
-    const density = lines > 0 ? (codeSmells / lines * 100).toFixed(2) : '0.00'
-    
-    return `<b>${fileName}</b><br>` +
-           `Path: ${fullPath}<br>` +
-           `Code Smells: ${codeSmells}<br>` +
-           `Lines: ${lines}<br>` +
-           `Functions: ${functions}<br>` +
-           `Classes: ${classes}<br>` +
-           `Smell Density: ${density}%`
-  })
+  const hoverText = [
+    '<b>All modules of the project</b><br>Click on any module to view details',
+    ...data.map(item => {
+      const fileName = item.name ? item.name.split('/').pop() : 'Unknown'
+      const fullPath = item.name || 'Unknown path'
+      const codeSmells = item.count || 0
+      const lines = item.num_lines || 0
+      const functions = item.num_functions || 0
+      const classes = item.num_classes || 0
+      const density = lines > 0 ? (codeSmells / lines * 100).toFixed(2) : '0.00'
+      
+      return `<b>${fileName}</b><br>` +
+             `Path: ${fullPath}<br>` +
+             `Code Smells: ${codeSmells}<br>` +
+             `Lines: ${lines}<br>` +
+             `Functions: ${functions}<br>` +
+             `Classes: ${classes}<br>` +
+             `Smell Density: ${density}%`
+    })
+  ]
 
   // Choose between density or absolute count based on useAbsoluteCount prop
   let colorValues, minValue, maxValue, colorBarTitle, tickLabels;
   
   if (useAbsoluteCount) {
     // Use absolute number of code smells for coloring
-    colorValues = data.map(item => item.count || 0);
+    colorValues = [0, ...data.map(item => item.count || 0)];
     minValue = minAbsoluteSmells;
     maxValue = maxAbsoluteSmells;
     colorBarTitle = 'Code Smells (Count)';
@@ -121,11 +126,11 @@ export default function Treemap({
     ];
   } else {
     // Use code smell density (ratio) for coloring
-    colorValues = data.map(item => {
+    colorValues = [0, ...data.map(item => {
       const codeSmells = item.count || 0;
       const lines = item.num_lines || 1; // Avoid division by zero
       return codeSmells / lines;
-    });
+    })];
     minValue = minRatio;
     maxValue = maxRatio;
     colorBarTitle = 'Code Smell Density';
@@ -169,13 +174,12 @@ export default function Treemap({
     textinfo: 'label',
     textfont: {
       size: 14,
+      family: 'Inter, sans-serif',
     },
     pathbar: {
       visible: false
     },
-    root: {
-      color: 'transparent'
-    }
+    branchvalues: 'total'
   }
 
   return (
