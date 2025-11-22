@@ -102,7 +102,9 @@ export default function RepositoryImport() {
         </div>
       )}
 
-      <form action={action}>
+      <div className={styles.mainContainer}>
+        <div className={styles.formSection}>
+          <form action={action}>
         <div className={styles.inputGroup}>
           <label htmlFor="repo-url" className={styles.label}>
             Repository URL
@@ -125,65 +127,69 @@ export default function RepositoryImport() {
         <button className={styles.submit} type="submit" disabled={isLoading || hasReachedLimit}>
           {isPending ? 'Importing...' : 'Import'}
         </button>
-      </form>
+          </form>
 
-      {/* Divider */}
-      <div className={styles.divider}>
-        <span className={styles.dividerText}>or</span>
-      </div>
-
-      {/* Sample Project Button */}
-      <button 
-        className={styles.sampleButton}
-        onClick={handleSampleProject}
-        disabled={isLoading || hasReachedLimit}
-        type="button"
-      >
-        {isSampleLoading ? (
-          <>
-            <span className={styles.spinner}></span>
-            Importing Sample Project...
-          </>
-        ) : (
-          <>
-            <svg className={styles.sampleIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-            Try Sample Project (FinRL)
-          </>
-        )}
-      </button>
-
-      {displayState && !displayState.success && (
-        <div className={`message error`}>
-          {displayState.message}
-        </div>
-      )}
-
-      {displayState && displayState.success && (
-        <div className={styles.success}>
-          <div className={styles.successIcon}>
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+          {/* Divider */}
+          <div className={styles.divider}>
+            <span className={styles.dividerText}>or</span>
           </div>
-          <div className={styles.successContent}>
-            <h3 className={styles.successTitle}>Import Successful!</h3>
-            <p className={styles.successMessage}>
-              Your repository has been imported and is ready to analyze.
-            </p>
-          </div>
+
+          {/* Sample Project Button */}
           <button 
-            className={styles.continueButton}
-            onClick={() => navigate(`/dashboard/${displayState.projectId}/overview`)}
+            className={styles.sampleButton}
+            onClick={handleSampleProject}
+            disabled={isLoading || hasReachedLimit}
+            type="button"
           >
-            View Dashboard
-            <svg className={styles.arrowIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
+            {isSampleLoading ? (
+              <>
+                <span className={styles.spinner}></span>
+                Importing Sample Project...
+              </>
+            ) : (
+              <>
+                <svg className={styles.sampleIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                Try Sample Project (FinRL)
+              </>
+            )}
           </button>
+
+          {displayState && !displayState.success && (
+            <div className={`message error`}>
+              {displayState.message}
+            </div>
+          )}
         </div>
-      )}
+
+        {displayState && displayState.success && (
+          <div className={styles.successSection}>
+            <div className={styles.success}>
+              <div className={styles.successIcon}>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div className={styles.successContent}>
+                <h3 className={styles.successTitle}>Import Successful!</h3>
+                <p className={styles.successMessage}>
+                  Your repository has been imported and is ready to analyze.
+                </p>
+              </div>
+              <button 
+                className={styles.continueButton}
+                onClick={() => navigate(`/dashboard/${displayState.projectId}/overview`)}
+              >
+                View Dashboard
+                <svg className={styles.arrowIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   )
 }
