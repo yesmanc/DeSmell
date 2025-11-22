@@ -109,11 +109,19 @@ export default function Projects() {
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <div className={styles.headerContent}>
-          <h1 className={styles.title}>Projects</h1>
-          <p className={styles.description}>
-            Manage and monitor your development projects
-          </p>
+        <div className={styles.headerLeft}>
+          <button className={styles.backButton} onClick={() => navigate('/')}>
+            <svg className={styles.backIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Back to Home
+          </button>
+          <div className={styles.headerContent}>
+            <h1 className={styles.title}>Projects</h1>
+            <p className={styles.description}>
+              Manage and monitor your development projects
+            </p>
+          </div>
         </div>
         <button className={styles.addButton} onClick={handleAddProject}>
           <svg className={styles.addIcon} fill="none" stroke="currentColor" viewBox="0 0 24 24">
