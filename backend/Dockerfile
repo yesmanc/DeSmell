@@ -50,4 +50,4 @@ ENV FLASK_DEBUG=0
 # Use gunicorn for production with multiple workers
 # Use the application factory pattern
 # Increased timeout to 600s (10 minutes) for long-running pylint analysis
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "4", "--timeout", "600", "src:create_app()"]
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 4 --timeout 600 src:create_app()"]
